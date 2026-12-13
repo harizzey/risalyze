@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "Untitled Web App",
+  "project_slug": "untitled-web-app",
+  "methodology": "hybrid",
+  "chat_language": "id",
+  "doc_language": "en",
+  "interaction_mode": "discovery",
+  "runtime": "all",
+  "stack_profile": {
+    "preset": "nextjs-react",
+    "frontend": "Next.js (App Router) + React + TypeScript Strict",
+    "backend": "Next.js Route Handlers / Server Actions",
+    "database": "PostgreSQL + Drizzle ORM",
+    "auth": "Session / OAuth2 (Better Auth or Auth.js)",
+    "styling": "Tailwind CSS + Semantic CSS Tokens",
+    "state_management": "URL searchParams + Server Components + minimal client state",
+    "deployment": "Vercel / Docker Node.js",
+    "conventions": [
+      "Keep Server Components default; push client boundaries to interactive leaves",
+      "Use native framework image and font optimization for Lighthouse 100"
+    ]
+  },
+  "lighthouse_target": {
+    "performance": 100,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100,
+    "rules": {
+      "gpu_composited_motion_only": true,
+      "cls_zero": true,
+      "prefers_reduced_motion": true
+    }
+  },
+  "documents": {
+    "brief": { "path": "docs/specs/brief.md", "status": "draft", "version": 1, "updated_at": null },
+    "prd": { "path": "docs/specs/PRD.md", "status": "pending", "version": 0, "updated_at": null, "approved_at": null },
+    "srs": { "path": "docs/specs/SRS.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null },
+    "architecture": { "path": "docs/specs/architecture.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null },
+    "motion_breakdown": { "path": "docs/specs/motion-breakdown.md", "status": "pending", "version": 0, "updated_at": null },
+    "design": { "path": "docs/specs/design.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null }
+  },
+  "discovery": {
+    "requirements": [],
+    "clarifications": [],
+    "assumptions": []
+  }
+}

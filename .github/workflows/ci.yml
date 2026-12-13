@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-risalyze:
+    name: Validate Skills, Templates & Onboarding
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Risalyze Self-Test Audit (Strict)
+        run: node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --self-test --strict
+
+      - name: Dry-Run Bash Onboarding Script & Audit Target Project
+        run: |
+          chmod +x .agents/skills/risalyze-onboarding/scripts/init-project.sh
+          TMP_PROJ="$(mktemp -d)"
+          ./.agents/skills/risalyze-onboarding/scripts/init-project.sh "$TMP_PROJ" --runtime all --stack laravel-inertia --methodology hybrid --name "CI Sample App"
+          node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project "$TMP_PROJ" --strict
+          test -f "$TMP_PROJ/AGENTS.md"
+          test -f "$TMP_PROJ/CLAUDE.md"
+          test -f "$TMP_PROJ/GEMINI.md"
+          test -f "$TMP_PROJ/.risalyze/state.json"
+          rm -rf "$TMP_PROJ"

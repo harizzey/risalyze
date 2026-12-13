@@ -1,0 +1,39 @@
+# Reference UI Sources (Motion Sites / Design Captures - documented in design.md & motion-breakdown.md)
+_ref_ui/
+
+# Machine conversation logs (kept locally in agent brain/session storage)
+docs/context_history/*.jsonl
+*.jsonl
+
+# Risalyze temporary runtime caches
+.risalyze/cache/
+.risalyze/*.tmp
+
+# Temporary & OS Files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+
+# Environment & Secret files
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+*.cert
+*.p12
+*.pfx
+
+# Node / Build / Test artifacts (when testing web targets or local tools)
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE & Editor caches
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
