@@ -11,7 +11,7 @@ Turn vague web app ideas, briefs, and motion-site references into verified, prod
 [![Lighthouse](https://img.shields.io/badge/Hard_Constraint-Lighthouse_4x100-F59E0B?style=flat)](#hard-constraint--google-lighthouse-100)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](./LICENSE)
 
-[Pipeline](#-specification--ui-pipeline) • [Multi-Methodology PRD](#-multi-methodology-prd-web-focused) • [Framework-First](#-framework-first--sustainable-architecture) • [UI & Google Stitch](#-ui-pipeline-motion-sites--google-stitch--prd-alignment) • [Multi-Agent Support](#-multi-agent-support-ssot) • [Quickstart](#-quickstart)
+[Pipeline](#-specification--ui-pipeline) • [Multi-Methodology PRD](#-multi-methodology-prd-web-focused) • [Framework-First](#-framework-first--sustainable-architecture) • [UI & Google Stitch](#-ui-pipeline-motion-sites--google-stitch--prd-alignment) • [Multi-Agent Support](#-multi-agent-support-ssot) • [Quickstart](#-quickstart) • [Panduan (ID)](./docs/PANDUAN_PENGGUNAAN.md)
 
 </div>
 
@@ -137,6 +137,7 @@ node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project .
 ## 📚 Documentation Index
 
 - [`AGENTS.md`](./AGENTS.md) — Authoritative Agent Guidelines & Pipeline Rules (SSOT)
+- [`docs/PANDUAN_PENGGUNAAN.md`](./docs/PANDUAN_PENGGUNAAN.md) — Panduan Penggunaan Lengkap (Bahasa Indonesia)
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Living System Architecture of Risalyze
 - [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — Setup Guide for Antigravity, Claude Code & Gemini CLI
 - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Release & Milestone History

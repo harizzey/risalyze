@@ -14,3 +14,4 @@ All notable changes to **Risalyze** are documented in this file following [Keep 
 - **UI Pipeline (`Motion Sites → Google Stitch → PRD Alignment`)**: Added `risalyze-ui-stitch-pipeline` and `templates/motion-breakdown.template.md` + `templates/design.template.md`.
 - **Hard Constraint — Google Lighthouse 100**: Enforced 4x100 Lighthouse rules (`transform`/`opacity` GPU motion, `CLS = 0`, `prefers-reduced-motion`, asset/font optimization, semantic HTML, SEO) across rules, design specs, and `risalyze-spec-auditor`.
 - **Zero-Dependency Automated Auditor & CI**: Added `.agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs` and `.github/workflows/ci.yml`.
+- **Indonesian Usage Guide**: Added comprehensive step-by-step Indonesian user documentation at `docs/PANDUAN_PENGGUNAAN.md` linked from `README.md`, `docs/README.md`, and `docs/INSTALLATION.md`.

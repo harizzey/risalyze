@@ -2,6 +2,8 @@
 
 Risalyze uses **`AGENTS.md` + `.agents/` as the Single Source of Truth** and supports **Google Antigravity**, **Claude Code**, and **Gemini CLI** without duplicating rules or skills.
 
+> 🇮🇩 **Bahasa Indonesia:** Lihat panduan lengkap langkah-demi-langkah di [`docs/PANDUAN_PENGGUNAAN.md`](./PANDUAN_PENGGUNAAN.md).
+
 ---
 
 ## Method 1: Scaffold into Any New or Existing Web App Project (Recommended)
