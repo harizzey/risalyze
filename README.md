@@ -145,3 +145,9 @@ node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project .
 - [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — Setup Guide for Antigravity, Claude Code & Gemini CLI
 - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Release & Milestone History
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Contributor Workflow & Conventions
+
+---
+
+## 🙏 Credits & Acknowledgments
+
+Risalyze's multi-persona pipeline and specification workflow are inspired by and adapted from [Specra](https://github.com/luftinur/Specra) by [Lufti Nur Fahmi](https://github.com/luftinur) (MIT License).
