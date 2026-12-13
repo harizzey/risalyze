@@ -3,7 +3,7 @@ set -euo pipefail
 
 TARGET_PATH=""
 RUNTIME="all"
-STACK="nextjs-react"
+STACK="undecided"
 METHODOLOGY="hybrid"
 PROJECT_NAME=""
 CHAT_LANG="id"
@@ -17,7 +17,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --stack|-s)
-      STACK="$(echo "${2:-nextjs-react}" | tr '[:upper:]' '[:lower:]')"
+      STACK="$(echo "${2:-undecided}" | tr '[:upper:]' '[:lower:]')"
       shift 2
       ;;
     --methodology|-m)
@@ -146,9 +146,10 @@ if [[ ! -f "$STATE_FILE" || "$FORCE" == "true" ]]; then
         "sveltekit": { preset: "sveltekit", frontend: "SvelteKit (Svelte 5 Runes) + TypeScript Strict", backend: "SvelteKit Load Functions & Form Actions", database: "PostgreSQL / SQLite + Drizzle ORM", auth: "Lucia / Arctic / hooks.server.ts", styling: "Tailwind CSS", state_management: "SvelteKit load data, $state/$derived runes, use:enhance", deployment: "Node adapter / Vercel / Cloudflare", conventions: ["Prefer server load functions and progressive-enhancement Form Actions"] },
         "nuxt-vue": { preset: "nuxt-vue", frontend: "Nuxt 3/4 + Vue 3 Composition API + TypeScript Strict", backend: "Nuxt Nitro Server Routes", database: "PostgreSQL / SQLite + Drizzle / Prisma", auth: "nuxt-auth-utils / Better Auth", styling: "Tailwind CSS", state_management: "useFetch / useAsyncData + useState + URL query", deployment: "Nitro Node / Edge / Docker", conventions: ["Use Nitro server routes and Nuxt routeRules for hybrid SSR/ISR"] },
         "astro": { preset: "astro", frontend: "Astro + Selective Islands", backend: "Astro Server Endpoints / SSR Adapter", database: "Optional (Astro DB / Drizzle / Headless CMS)", auth: "Session Cookies / Provider Adapter", styling: "Tailwind CSS", state_management: "Zero-JS by default; localized island state only where needed", deployment: "Static CDN / Vercel / Cloudflare / Node", conventions: ["Ship zero client JavaScript by default; hydrate islands strictly on need"] },
-        "custom": { preset: "custom", frontend: "TBD", backend: "TBD", database: "TBD", auth: "TBD", styling: "TBD", state_management: "TBD", deployment: "TBD", conventions: ["Follow idiomatic conventions declared for the custom stack"] }
+        "custom": { preset: "custom", frontend: "TBD", backend: "TBD", database: "TBD", auth: "TBD", styling: "TBD", state_management: "TBD", deployment: "TBD", conventions: ["Follow idiomatic conventions declared for the custom stack"] },
+        "undecided": { preset: "undecided", frontend: "TBD (Recommended during Discovery)", backend: "TBD (Recommended during Discovery)", database: "TBD", auth: "TBD", styling: "TBD", state_management: "TBD", deployment: "TBD", conventions: ["Recommend framework during Discovery based on product requirements, traffic scale, SEO/interactivity, and team background before locking stack_profile"] }
       };
-      const sp = presets[process.argv[1]] || presets["nextjs-react"];
+      const sp = presets[process.argv[1]] || presets["undecided"];
       const now = new Date().toISOString();
       const state = {
         schema_version: "1.0.0",

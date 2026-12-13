@@ -74,12 +74,13 @@ Risalyze organizes specification engineering into **4 Specialist Personas** oper
 
 ---
 
-## 5. Multi-Agent Discovery & Skills Map
+## 5. Multi-Agent Discovery, Interactive Workflow & Skills Map
 
-All skills live under `.agents/skills/` (Progressive Disclosure — load full `SKILL.md` and `references/` only when executing that stage):
+- **Interactive Orchestrator (`/risalyze`)**: [`.agents/workflows/risalyze.md`](./.agents/workflows/risalyze.md) guides users phase-by-phase (Fase 0 → Fase 5), stopping for explicit user confirmation at every gate.
+- **Skills (Progressive Disclosure under `.agents/skills/`)**: load full `SKILL.md` and `references/` only when executing that stage:
 
-- `risalyze-onboarding` — Project brief capture, `stack_profile` selection, and target workspace scaffolding.
-- `risalyze-discovery` — Requirement elicitation, Q&A clarification loop, assumption tracking, and TOON backlog extraction.
+- `risalyze-onboarding` — Project brief capture, default `undecided` `stack_profile` initialization, `.agents/workflows/` + skills scaffolding.
+- `risalyze-discovery` — Requirement elicitation, Q&A clarification loop, needs-based framework recommendation (when `undecided`), assumption tracking, and TOON backlog extraction.
 - `risalyze-prd-generator` — 20-section Web PRD generation (`hybrid` default, `spec-driven-ears`, `agile`, `lean`, `technical-ddd`).
 - `risalyze-srs-architect` — 22-section IEEE 830 Web SRS + 16-section Web Architecture (`C4`, API, STRIDE, state & edge cases).
 - `risalyze-ui-stitch-pipeline` — Motion site breakdown → Google Stitch prompt synthesis → `design.md` → Stitch-to-Production PRD alignment.

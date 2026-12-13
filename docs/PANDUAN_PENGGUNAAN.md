@@ -37,14 +37,13 @@ Clone repositori Risalyze sekali di komputer Anda (misalnya di `D:\Projects\risa
 
 **Windows (PowerShell):**
 ```powershell
-# Pasang untuk semua runtime (Antigravity + Claude Code + Gemini CLI)
+# Pasang untuk semua runtime dengan stack default 'undecided' (direkomendasikan saat Discovery)
 D:\Projects\risalyze\.agents\skills\risalyze-onboarding\scripts\init-project.ps1 `
   -TargetPath "D:\Projects\my-webapp" `
   --runtime all `
-  --stack nextjs-react `
   --methodology hybrid
 
-# Contoh: Proyek Laravel + Inertia khusus untuk Claude Code
+# Contoh: Langsung menentukan stack Laravel + Inertia khusus untuk Claude Code
 D:\Projects\risalyze\.agents\skills\risalyze-onboarding\scripts\init-project.ps1 `
   -TargetPath "D:\Projects\my-laravel-app" `
   --runtime claude `
@@ -53,17 +52,17 @@ D:\Projects\risalyze\.agents\skills\risalyze-onboarding\scripts\init-project.ps1
 
 **macOS / Linux (Bash):**
 ```bash
-# Pasang untuk semua runtime
+# Pasang untuk semua runtime (stack default: undecided)
 /path/to/risalyze/.agents/skills/risalyze-onboarding/scripts/init-project.sh \
-  /path/to/my-webapp --runtime all --stack sveltekit --methodology hybrid
+  /path/to/my-webapp --runtime all --methodology hybrid
 ```
 
 #### Parameter yang Tersedia:
 - `--runtime` (`all` | `antigravity` | `claude` | `gemini`, default: `all`):
-  - Selalu memasang `AGENTS.md` dan `.agents/` sebagai **Single Source of Truth**.
+  - Selalu memasang `AGENTS.md` dan `.agents/` (termasuk `rules/`, `skills/`, dan `workflows/risalyze.md`) sebagai **Single Source of Truth**.
   - `claude` / `all`: menambahkan adapter tipis `CLAUDE.md` + menautkan `.claude/skills` ke `.agents/skills`.
   - `gemini` / `all`: menambahkan adapter tipis `GEMINI.md` + menautkan `.gemini/skills` ke `.agents/skills`.
-- `--stack`: `nextjs-react`, `laravel-inertia`, `fastapi-spa`, `django-spa`, `go-htmx`, `sveltekit`, `nuxt-vue`, `astro`, atau `custom`.
+- `--stack`: `undecided` *(default)*, `nextjs-react`, `laravel-inertia`, `fastapi-spa`, `django-spa`, `go-htmx`, `sveltekit`, `nuxt-vue`, `astro`, atau `custom`.
 - `--methodology`: `hybrid` *(default)*, `spec-driven-ears`, `agile`, `lean`, atau `technical-ddd`.
 - `--chat-lang`: `id` *(default)*, `en`, atau `auto`.
 - `--doc-lang`: `en` *(default)*, `id`, atau `auto`.
@@ -89,18 +88,21 @@ Jika Anda ingin skill Risalyze otomatis tersedia di semua proyek Antigravity tan
 
 ---
 
-## 4. Alur Kerja Langkah demi Langkah
+## 4. Alur Kerja Langkah demi Langkah (Atau Cukup Ketik `/risalyze`)
 
-Risalyze menerapkan **Approval Gating berantai** agar arsitektur dan UI tidak melenceng dari kebutuhan bisnis. Ikuti 6 tahap berikut secara berurutan:
+> **Cara Paling Praktis di Antigravity:** Setelah inisialisasi, ketik **`/risalyze`** di chat untuk menjalankan orkestrator interaktif (`.agents/workflows/risalyze.md`). Agent akan memandu Anda fase demi fase dari Fase 0 hingga Fase 5 dan **berhenti meminta persetujuan di setiap akhir fase**.  
+> *(Opsional: Untuk Discovery awal di Gemini Web, Anda juga dapat menyalin inti aturan dari `AGENTS.md` ke **Gemini Gem**, lalu membawa hasil `brief.md` ke workspace Antigravity.)*
 
-### Tahap 0 — Onboarding & Pemilihan Stack (`risalyze-onboarding`)
-- Pastikan `.risalyze/state.json` berisi `stack_profile` yang benar (misal `laravel-inertia`, `go-htmx`, `nextjs-react`, atau `custom`).
-- Mulai sekarang, seluruh dokumen teknis, struktur modul, dan implementasi UI akan mengikuti konvensi **idiomatik** framework pilihan Anda (tidak ada pola ekosistem lain yang dipaksakan).
+Risalyze menerapkan **Approval Gating berantai** agar arsitektur dan UI tidak melenceng dari kebutuhan bisnis. Ikuti tahap berikut secara berurutan:
+
+### Tahap 0 — Onboarding & Cek State (`risalyze-onboarding`)
+- Secara default, `--stack` bernilai `undecided` sehingga tidak memaksa framework di awal. Pastikan `.risalyze/state.json` dan `docs/specs/brief.md` sudah siap.
 - Isi ringkasan awal ide Anda di `docs/specs/brief.md` (atau langsung ceritakan di chat).
 
-### Tahap 1 — Discovery & Klarifikasi (`risalyze-discovery`)
+### Tahap 1 — Discovery, Klarifikasi & Rekomendasi Framework (`risalyze-discovery`)
 - Secara default, agent bekerja dalam **Discovery Mode**:
   - Menganalisis brief Anda, lalu mengajukan **1–3 pertanyaan klarifikasi** yang krusial (peran pengguna, alur utama, kebutuhan auth/RBAC, rute publik/SEO vs privat, ekspektasi state/offline).
+  - Jika `stack_profile.preset` masih `undecided`, agent wajib menggali kebutuhan produk, skala traffic, kebutuhan SEO/interaktivitas, dan latar belakang tim Anda terlebih dahulu—lalu merekomendasikan 2–3 opsi framework terbaik beserta trade-off sebelum mengunci pilihan ke `.risalyze/state.json`.
   - Mencatat asumsi yang belum dikonfirmasi agar Anda bisa mengonfirmasi, mengoreksi, atau menolaknya.
   - Mengekstrak daftar kebutuhan awal (`REQ-001`, `REQ-002`, ...) dengan prioritas **MoSCoW** (`Must Have`, `Should Have`, `Could Have`, `Won't Have`) dalam format ringkas **TOON**.
 - *Tips:* Jika Anda sudah memiliki spesifikasi lengkap dan ingin agent langsung mengeksekusi tanpa banyak bertanya, katakan: **"Gunakan Execution Mode"**.

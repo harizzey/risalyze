@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 # Parse both PowerShell (-TargetPath / -Runtime) and POSIX-style (--runtime / --stack) flags
 $TargetPath = ""
 $Runtime = "all"
-$Stack = "nextjs-react"
+$Stack = "undecided"
 $Methodology = "hybrid"
 $ProjectName = ""
 $ChatLang = "id"
@@ -219,7 +219,7 @@ function Get-StackProfile([string]$presetName) {
                 )
             }
         }
-        default {
+        "nextjs-react" {
             return @{
                 preset = "nextjs-react"
                 frontend = "Next.js (App Router) + React 19 + TypeScript Strict"
@@ -232,6 +232,21 @@ function Get-StackProfile([string]$presetName) {
                 conventions = @(
                     "Keep Server Components default; push 'use client' boundaries to interactive leaves",
                     "Use native next/image and next/font for Lighthouse 100 optimization"
+                )
+            }
+        }
+        default {
+            return @{
+                preset = "undecided"
+                frontend = "TBD (Recommended during Discovery)"
+                backend = "TBD (Recommended during Discovery)"
+                database = "TBD"
+                auth = "TBD"
+                styling = "TBD"
+                state_management = "TBD"
+                deployment = "TBD"
+                conventions = @(
+                    "Recommend framework during Discovery based on product requirements, traffic scale, SEO/interactivity, and team background before locking stack_profile"
                 )
             }
         }

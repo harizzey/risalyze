@@ -292,6 +292,18 @@ function runSelfTest(rootDir) {
     }
   }
 
+  // Verify interactive /risalyze workflow orchestrator
+  const workflowFile = path.join(rootDir, ".agents", "workflows", "risalyze.md");
+  if (!fs.existsSync(workflowFile)) {
+    findings.push({ severity: "error", code: "missing_workflow", message: "Missing workflow: .agents/workflows/risalyze.md" });
+  } else {
+    const wfRaw = fs.readFileSync(workflowFile, "utf8");
+    const wfFm = wfRaw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!wfFm || !/^description:\s*\S+/m.test(wfFm[1])) {
+      findings.push({ severity: "error", code: "invalid_workflow_frontmatter", message: ".agents/workflows/risalyze.md requires YAML description frontmatter" });
+    }
+  }
+
   // Verify templates match expected section counts
   const tplChecks = [
     { file: "templates/PRD.template.md", sections: PRD_SECTIONS },
@@ -359,11 +371,25 @@ function runProjectAudit(projectRoot, opts) {
   const designText = readIfPresent(docs.design?.path || "docs/specs/design.md");
 
   if (prdText) {
+    if (state.stack_profile?.preset === "undecided") {
+      findings.push({
+        severity: "warning",
+        code: "undecided_stack_for_prd",
+        message: "PRD.md exists while stack_profile.preset is still 'undecided'. Confirm recommended framework in .risalyze/state.json.",
+      });
+    }
     checkNumberedSections(prdText, PRD_SECTIONS, "PRD.md", findings);
     detectAmbiguityInLines(prdText, "PRD.md", findings);
     checkZeroLeakage(prdText, "PRD.md", opts.allowSelfDomain, findings);
   }
   if (srsText) {
+    if (state.stack_profile?.preset === "undecided") {
+      findings.push({
+        severity: "error",
+        code: "undecided_stack_for_srs",
+        message: "SRS.md cannot be finalized while stack_profile.preset is 'undecided'. Lock stack_profile first.",
+      });
+    }
     if (docs.prd?.status !== "approved") {
       findings.push({ severity: "error", code: "gating_violation", message: "SRS.md exists while PRD status is not 'approved'." });
     }

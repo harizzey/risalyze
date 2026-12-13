@@ -35,10 +35,10 @@ flowchart TD
 
 | Subsystem | Location | Responsibility |
 |---|---|---|
-| **SSOT Rules** | `AGENTS.md`, `.agents/rules/01..04` | Pipeline gating, Lighthouse 4x100 hard constraint, 3-Tier Living Docs, Framework-First sustainability. |
+| **SSOT Rules & Workflow** | `AGENTS.md`, `.agents/rules/01..04`, `.agents/workflows/risalyze.md` | Pipeline gating, `/risalyze` phase-by-phase orchestrator, Lighthouse 4x100 hard constraint, 3-Tier Living Docs, Framework-First sustainability. |
 | **Runtime Adapters** | `CLAUDE.md`, `GEMINI.md`, `.claude/skills`, `.gemini/skills` | Zero-duplication entrypoints pointing Claude Code and Gemini CLI to `AGENTS.md` and `.agents/`. |
-| **Onboarding & Presets** | `.agents/skills/risalyze-onboarding/` | Multi-ecosystem `stack_profile` presets (`nextjs-react`, `laravel-inertia`, `fastapi-spa`, `django-spa`, `go-htmx`, `sveltekit`, `nuxt-vue`, `astro`, `custom`) + `init-project.ps1`/`.sh` (`--runtime`). |
-| **Discovery & TOON** | `.agents/skills/risalyze-discovery/` | Clarification & assumption loop + token-compact TOON serialization. |
+| **Onboarding & Presets** | `.agents/skills/risalyze-onboarding/` | Multi-ecosystem `stack_profile` presets (defaulting to `undecided`, plus `nextjs-react`, `laravel-inertia`, `fastapi-spa`, `django-spa`, `go-htmx`, `sveltekit`, `nuxt-vue`, `astro`, `custom`) + `init-project.ps1`/`.sh` (`--runtime`). |
+| **Discovery & TOON** | `.agents/skills/risalyze-discovery/` | Clarification & assumption loop, needs-based framework recommendation when `undecided`, and token-compact TOON serialization. |
 | **Multi-Approach PRD** | `.agents/skills/risalyze-prd-generator/` | Modular `hybrid` (default), `spec-driven-ears`, `agile`, `lean`, `technical-ddd` over 20 PRD sections. |
 | **Web SRS & Arch** | `.agents/skills/risalyze-srs-architect/` | IEEE 830 + EARS + State/Edge-Case Matrix + C4 Mermaid + STRIDE + Rendering/SEO strategy. |
 | **UI & Stitch Pipeline** | `.agents/skills/risalyze-ui-stitch-pipeline/` | Motion-site deconstruction → Google Stitch prompting → 16-section Design System → Stitch-to-production PRD alignment. |

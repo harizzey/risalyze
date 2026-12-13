@@ -4,6 +4,10 @@ Risalyze adapts **SRS**, **Web Architecture**, **UI/Google Stitch Alignment**, a
 
 ---
 
+## 0. `undecided` (Default) — Needs-Based Recommendation
+- **Behavior**: Default state set by `init-project.ps1` / `init-project.sh` when `--stack` is omitted.
+- **Requirement**: During `risalyze-discovery`, the agent MUST gather product requirements, traffic scale, SEO vs interactivity needs, and team background, then recommend 2–3 best-fit stacks below before locking `stack_profile` in `.risalyze/state.json`.
+
 ## 1. `nextjs-react` — Next.js (App Router) + React + TypeScript
 - **Frontend**: Next.js App Router, React 19, TypeScript Strict
 - **Backend**: Next.js Route Handlers / Server Actions (or dedicated API service if specified)

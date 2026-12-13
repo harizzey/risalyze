@@ -8,17 +8,16 @@
   "interaction_mode": "discovery",
   "runtime": "all",
   "stack_profile": {
-    "preset": "nextjs-react",
-    "frontend": "Next.js (App Router) + React + TypeScript Strict",
-    "backend": "Next.js Route Handlers / Server Actions",
-    "database": "PostgreSQL + Drizzle ORM",
-    "auth": "Session / OAuth2 (Better Auth or Auth.js)",
-    "styling": "Tailwind CSS + Semantic CSS Tokens",
-    "state_management": "URL searchParams + Server Components + minimal client state",
-    "deployment": "Vercel / Docker Node.js",
+    "preset": "undecided",
+    "frontend": "TBD (Recommended during Discovery)",
+    "backend": "TBD (Recommended during Discovery)",
+    "database": "TBD",
+    "auth": "TBD",
+    "styling": "TBD",
+    "state_management": "TBD",
+    "deployment": "TBD",
     "conventions": [
-      "Keep Server Components default; push client boundaries to interactive leaves",
-      "Use native framework image and font optimization for Lighthouse 100"
+      "Recommend framework during Discovery based on product requirements, traffic scale, SEO/interactivity, and team background before locking stack_profile"
     ]
   },
   "lighthouse_target": {

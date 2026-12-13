@@ -64,7 +64,7 @@ Every web specification explicitly covers **User Flows**, **Frontend/Backend Arc
 
 ## 🧭 Framework-First & Sustainable Architecture
 
-Risalyze refuses one-size-fits-all stack bias. During onboarding (`risalyze-onboarding`), the user's chosen stack is saved in `.risalyze/state.json` under `stack_profile`. All downstream stages automatically adapt to **idiomatic conventions** of that ecosystem:
+Risalyze refuses one-size-fits-all stack bias. By default (`--stack undecided`), onboarding starts without forcing a framework—during Discovery (`risalyze-discovery`), the agent gathers product goals, expected traffic, SEO vs interactivity needs, and your team's background before recommending 2–3 best-fit stacks and locking the user's confirmed choice into `.risalyze/state.json` (`stack_profile`). All downstream stages automatically adapt to **idiomatic conventions** of that ecosystem:
 - **Next.js / React + TypeScript** (App Router, Server Actions/API Routes, RSC boundaries)
 - **Laravel + Inertia.js / Blade + Livewire**
 - **FastAPI / Django + SPA (React/Vue/Svelte)**
@@ -112,7 +112,7 @@ Risalyze uses **`AGENTS.md` and `.agents/` as the Single Source of Truth**—wit
 ## 🛠️ Quickstart
 
 ### Option 1: Scaffold into a Target Web App Project (Recommended)
-Run the onboarding script from Risalyze targeting your web app folder, specifying `--runtime <all|antigravity|claude|gemini>` (default: `all`):
+Run the onboarding script from Risalyze targeting your web app folder, specifying `--runtime <all|antigravity|claude|gemini>` (default: `all`) and optional `--stack <preset>` (default: `undecided` for needs-based recommendation during Discovery):
 
 **Windows (PowerShell):**
 ```powershell
@@ -123,6 +123,9 @@ Run the onboarding script from Risalyze targeting your web app folder, specifyin
 ```bash
 ./.agents/skills/risalyze-onboarding/scripts/init-project.sh /path/to/my-webapp --runtime all
 ```
+
+### Interactive `/risalyze` Workflow (Antigravity & Multi-Agent)
+Once initialized (`.agents/workflows/risalyze.md` is copied automatically), type **`/risalyze`** in **Antigravity** (or reference `.agents/workflows/risalyze.md` in **Claude Code** / **Gemini CLI**) to step interactively through Phases 0–5—pausing for your confirmation at the end of every phase. You can also copy the core rules from `AGENTS.md` into a **Gemini Gem** if you want to brainstorm Phase 1 Discovery in Gemini web before bringing `brief.md` into your repo.
 
 ### Option 2: Use Directly as a Repo Template or Global Antigravity Inherit
 See [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) for all 3 installation modes (repo template, project injection via `--runtime`, and global `~/.gemini/config/skills.json` inheritance).

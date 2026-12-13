@@ -31,10 +31,11 @@ jobs:
         run: |
           chmod +x .agents/skills/risalyze-onboarding/scripts/init-project.sh
           TMP_PROJ="$(mktemp -d)"
-          ./.agents/skills/risalyze-onboarding/scripts/init-project.sh "$TMP_PROJ" --runtime all --stack laravel-inertia --methodology hybrid --name "CI Sample App"
+          ./.agents/skills/risalyze-onboarding/scripts/init-project.sh "$TMP_PROJ" --runtime all --methodology hybrid --name "CI Sample App"
           node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project "$TMP_PROJ" --strict
           test -f "$TMP_PROJ/AGENTS.md"
           test -f "$TMP_PROJ/CLAUDE.md"
           test -f "$TMP_PROJ/GEMINI.md"
+          test -f "$TMP_PROJ/.agents/workflows/risalyze.md"
           test -f "$TMP_PROJ/.risalyze/state.json"
           rm -rf "$TMP_PROJ"
