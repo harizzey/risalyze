@@ -4,7 +4,7 @@ All notable changes to **Risalyze** are documented in this file following [Keep 
 
 ---
 
-## [Unreleased]
+## [0.2.0] — 2026-12-31
 
 - Expand the workflow to 15 on-demand skills across new and existing projects, framework evaluation, optional Stitch, implementation, QA and delivery.
 - Share ten presets and one Node.js installer between Bash and PowerShell. Add previews and tracked upgrades, preserve project files and reject destructive force resets.
