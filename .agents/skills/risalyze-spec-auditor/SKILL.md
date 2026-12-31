@@ -1,32 +1,16 @@
 ---
 name: risalyze-spec-auditor
-description: >-
-  Use this skill to audit PRD, SRS, Architecture, Design System, and UI code for
-  section completeness, bilingual ambiguity, EARS syntax, Requirement Traceability
-  Matrix (RTM), outdated propagation, and Google Lighthouse 100 compliance.
+description: Check project state, document structure, PRD and SRS traceability, approval dependencies and release evidence. Use after specification edits and before acceptance.
 ---
 
-# Risalyze Specification & Lighthouse 100 Auditor
+# Auditing
 
-Run this skill after drafting or editing any specification document, before approval gates, and after aligning Google Stitch UI code to production.
+Run `node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs` from the target root with the applicable options.
 
-## Audit Steps
+- `--mode setup` checks onboarding readiness. `--self-test --strict` is for the source repo only.
+- `--mode draft --stage srs` permits incomplete active sections. `--mode approval --stage srs` requires complete sections and prior approvals. Replace srs with brief, prd, architecture or design as needed. Old downstream work cannot veto an upstream revision.
+- `--project . --strict` checks present documents together. Use --mode implementation to require all approved versions before coding. `--json` returns findings for automation. Check [ambiguity and EARS](./references/ambiguity-and-ears-rules.md) manually for semantics. Review section titles, diagrams, actual scope and accuracy of acceptance tests. The CLI only approximates these checks.
+- `--mode release --revision BUILD_ID` requires current approvals and a matching state.evidence object with revision, design_version and checks. Keys are build, accessibility, lighthouse and each active T-ID in SRS 21. Values require status pass and path to an existing report. Inspect the reports themselves and match build, scope and results before sign-off. A file path alone does not prove a score.
+- Use the [checklist](./references/lighthouse-100-checklist.md) for planning. Obtain runtime observations through [web performance](../risalyze-web-performance/SKILL.md) and [QA](../risalyze-flow-qa/SKILL.md). Record untested tasks explicitly.
 
-1. **Run Automated Spec Audit**:
-   ```bash
-   node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project .
-   ```
-   To validate the Risalyze repository structure itself:
-   ```bash
-   node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --self-test
-   ```
-2. **Review Findings & Traceability**:
-   - Resolve missing numbered sections (PRD 20, SRS 22, Architecture 16, Design 16).
-   - Replace bilingual ambiguous terms flagged by [ambiguity-and-ears-rules.md](./references/ambiguity-and-ears-rules.md) with measurable thresholds or EARS syntax.
-   - Eliminate orphan `REQ-xxx` items not mapped in `SRS.md` Section 21 (Traceability Matrix).
-   - Heal any `outdated` downstream status in `.risalyze/state.json` via targeted section regeneration.
-3. **Verify Hard Constraint — Google Lighthouse 100**:
-   - Walk through [lighthouse-100-checklist.md](./references/lighthouse-100-checklist.md) for `design.md`, `architecture.md`, and aligned UI code.
-   - Confirm zero layout-thrashing animations, `CLS = 0`, `prefers-reduced-motion`, font/image optimization, semantic HTML, and SEO metadata.
-4. **Section-Level Edits**:
-   - When fixing specific defects, regenerate or edit ONLY the affected `## N. <Section>` heading rather than rewriting intact approved sections, then re-run `audit-specs.mjs`.
+Return the smallest affected sections and blocking codes. Never auto-approve or rewrite state during an audit.

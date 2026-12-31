@@ -1,0 +1,135 @@
+{
+  "nextjs-react": {
+    "preset": "nextjs-react",
+    "frontend": "Next.js (App Router) + React 19 + TypeScript Strict",
+    "backend": "Next.js Route Handlers / Server Actions",
+    "database": "PostgreSQL + Drizzle ORM",
+    "auth": "Auth.js / Better Auth",
+    "styling": "Tailwind CSS + Semantic CSS Tokens",
+    "state_management": "URL searchParams + Server Components + minimal client state",
+    "deployment": "Vercel / Docker Node.js",
+    "conventions": [
+      "Keep Server Components default; push client boundaries to interactive leaves",
+      "Use next/image and next/font for Lighthouse 100"
+    ]
+  },
+  "laravel-inertia": {
+    "preset": "laravel-inertia",
+    "frontend": "Inertia.js (React/Vue) or Blade + Livewire",
+    "backend": "Laravel (PHP 8.3+), Controllers, Form Requests, Policies",
+    "database": "PostgreSQL / MySQL + Eloquent ORM",
+    "auth": "Laravel Breeze / Fortify / Sanctum",
+    "styling": "Tailwind CSS via Vite",
+    "state_management": "Inertia shared props + useForm + URL query state",
+    "deployment": "Laravel Forge / Docker + Nginx/PHP-FPM",
+    "conventions": [
+      "Use Form Requests for validation and Policies for RBAC",
+      "Prefer Inertia page props over duplicating an external REST layer"
+    ]
+  },
+  "fastapi-spa": {
+    "preset": "fastapi-spa",
+    "frontend": "React (Vite) / Vue / SvelteKit + TypeScript Strict",
+    "backend": "FastAPI (Python 3.12+) + Pydantic v2",
+    "database": "PostgreSQL + Async SQLAlchemy / SQLModel",
+    "auth": "OAuth2 / JWT + HttpOnly cookies",
+    "styling": "Tailwind CSS",
+    "state_management": "TanStack Query / typed async store + URL state",
+    "deployment": "Docker / Uvicorn + Reverse Proxy",
+    "conventions": [
+      "Leverage Pydantic v2 schemas as OpenAPI contract source",
+      "Use FastAPI Depends() cleanly for auth, RBAC, and DB sessions"
+    ]
+  },
+  "django-spa": {
+    "preset": "django-spa",
+    "frontend": "Django Templates + HTMX or decoupled SPA",
+    "backend": "Django 5.x + Django Ninja / DRF",
+    "database": "PostgreSQL + Django ORM",
+    "auth": "Django Session Auth / Allauth",
+    "styling": "Tailwind CSS",
+    "state_management": "Server-rendered HTML/session or typed API client",
+    "deployment": "Docker + Gunicorn/Uvicorn + Nginx",
+    "conventions": [
+      "Reuse Django ORM, built-in CSRF/auth middleware, and migrations"
+    ]
+  },
+  "go-htmx": {
+    "preset": "go-htmx",
+    "frontend": "Templ / html/template + HTMX + minimal Alpine.js",
+    "backend": "Go 1.24+ (net/http or Chi/Echo)",
+    "database": "SQLite (WAL) or PostgreSQL + sqlc",
+    "auth": "HttpOnly Session Cookies + CSRF Middleware",
+    "styling": "Tailwind CSS CLI",
+    "state_management": "Server-driven hypermedia HTML fragments + URL query state",
+    "deployment": "Single Go binary + Docker / systemd",
+    "conventions": [
+      "Prefer server-rendered HTML partials over JSON+client-hydration"
+    ]
+  },
+  "sveltekit": {
+    "preset": "sveltekit",
+    "frontend": "SvelteKit (Svelte 5 Runes) + TypeScript Strict",
+    "backend": "SvelteKit Load Functions & Form Actions",
+    "database": "PostgreSQL / SQLite + Drizzle ORM",
+    "auth": "Lucia / Arctic / hooks.server.ts",
+    "styling": "Tailwind CSS",
+    "state_management": "SvelteKit load data, $state/$derived runes, use:enhance",
+    "deployment": "Node adapter / Vercel / Cloudflare",
+    "conventions": [
+      "Prefer server load functions and progressive-enhancement Form Actions"
+    ]
+  },
+  "nuxt-vue": {
+    "preset": "nuxt-vue",
+    "frontend": "Nuxt 3/4 + Vue 3 Composition API + TypeScript Strict",
+    "backend": "Nuxt Nitro Server Routes",
+    "database": "PostgreSQL / SQLite + Drizzle / Prisma",
+    "auth": "nuxt-auth-utils / Better Auth",
+    "styling": "Tailwind CSS",
+    "state_management": "useFetch / useAsyncData + useState + URL query",
+    "deployment": "Nitro Node / Edge / Docker",
+    "conventions": [
+      "Use Nitro server routes and Nuxt routeRules for hybrid SSR/ISR"
+    ]
+  },
+  "astro": {
+    "preset": "astro",
+    "frontend": "Astro + Selective Islands",
+    "backend": "Astro Server Endpoints / SSR Adapter",
+    "database": "Optional (Astro DB / Drizzle / Headless CMS)",
+    "auth": "Session Cookies / Provider Adapter",
+    "styling": "Tailwind CSS",
+    "state_management": "Zero-JS by default; localized island state only where needed",
+    "deployment": "Static CDN / Vercel / Cloudflare / Node",
+    "conventions": [
+      "Ship zero client JavaScript by default; hydrate islands strictly on need"
+    ]
+  },
+  "custom": {
+    "preset": "custom",
+    "frontend": "TBD",
+    "backend": "TBD",
+    "database": "TBD",
+    "auth": "TBD",
+    "styling": "TBD",
+    "state_management": "TBD",
+    "deployment": "TBD",
+    "conventions": [
+      "Follow idiomatic conventions declared for the custom stack"
+    ]
+  },
+  "undecided": {
+    "preset": "undecided",
+    "frontend": "TBD (Recommended during Discovery)",
+    "backend": "TBD (Recommended during Discovery)",
+    "database": "TBD",
+    "auth": "TBD",
+    "styling": "TBD",
+    "state_management": "TBD",
+    "deployment": "TBD",
+    "conventions": [
+      "Recommend framework during Discovery based on product requirements, traffic scale, SEO/interactivity, and team background before locking stack_profile"
+    ]
+  }
+}

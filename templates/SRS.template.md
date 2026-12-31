@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS) — {{PROJECT_NAME}}
 
-> **Standard:** IEEE 830 + EARS | **Approved PRD Baseline:** v1 | **Stack:** {{STACK_PRESET}}
+> **Standard:** IEEE 830 + EARS | **Approved PRD Baseline:** {{PRD_VERSION}} | **Stack:** {{STACK_PRESET}}
 
 ## 1. Introduction
 ## 2. System Overview
@@ -40,5 +40,5 @@ sequenceDiagram
 ## 21. Traceability Matrix
 | PRD Req ID | SRS Spec ID | Route / API | UI Screen / Test |
 |---|---|---|---|
-| `REQ-001` | `FR-001` | `/` | Core Flow Test |
+| `REQ-001` | `FR-001` | `/` | T-01 Core Flow Test |
 ## 22. Constraints and Assumptions

@@ -1,0 +1,49 @@
+{
+  "onboarding": [
+    "0"
+  ],
+  "project-analyzer": [
+    "0"
+  ],
+  "discovery": [
+    "1"
+  ],
+  "migration-architect": [
+    "1",
+    "3B"
+  ],
+  "prd-generator": [
+    "2"
+  ],
+  "srs-architect": [
+    "3A",
+    "3B"
+  ],
+  "ui-design-system": [
+    "4A"
+  ],
+  "ui-stitch-pipeline": [
+    "4A"
+  ],
+  "database-engineering": [
+    "4B"
+  ],
+  "backend-implementation": [
+    "4B"
+  ],
+  "frontend-implementation": [
+    "4B"
+  ],
+  "flow-qa": [
+    "4C"
+  ],
+  "web-performance": [
+    "4C"
+  ],
+  "spec-auditor": [
+    "5"
+  ],
+  "devops-delivery": [
+    "6"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project_name": "Untitled Web App",
   "project_slug": "untitled-web-app",
   "methodology": "hybrid",
@@ -32,16 +32,57 @@
     }
   },
   "documents": {
-    "brief": { "path": "docs/specs/brief.md", "status": "draft", "version": 1, "updated_at": null },
-    "prd": { "path": "docs/specs/PRD.md", "status": "pending", "version": 0, "updated_at": null, "approved_at": null },
-    "srs": { "path": "docs/specs/SRS.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null },
-    "architecture": { "path": "docs/specs/architecture.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null },
-    "motion_breakdown": { "path": "docs/specs/motion-breakdown.md", "status": "pending", "version": 0, "updated_at": null },
-    "design": { "path": "docs/specs/design.md", "status": "locked", "version": 0, "updated_at": null, "approved_at": null }
+    "brief": {
+      "path": "docs/specs/brief.md",
+      "status": "draft",
+      "version": 1,
+      "updated_at": null
+    },
+    "prd": {
+      "path": "docs/specs/PRD.md",
+      "status": "pending",
+      "version": 0,
+      "updated_at": null,
+      "approved_at": null
+    },
+    "srs": {
+      "path": "docs/specs/SRS.md",
+      "status": "locked",
+      "version": 0,
+      "updated_at": null,
+      "approved_at": null
+    },
+    "architecture": {
+      "path": "docs/specs/architecture.md",
+      "status": "locked",
+      "version": 0,
+      "updated_at": null,
+      "approved_at": null
+    },
+    "motion_breakdown": {
+      "path": "docs/specs/motion-breakdown.md",
+      "status": "pending",
+      "version": 0,
+      "updated_at": null
+    },
+    "design": {
+      "path": "docs/specs/design.md",
+      "status": "locked",
+      "version": 0,
+      "updated_at": null,
+      "approved_at": null
+    }
   },
   "discovery": {
     "requirements": [],
     "clarifications": [],
-    "assumptions": []
-  }
+    "assumptions": [],
+    "status": "pending"
+  },
+  "workflow": {
+    "mode": "greenfield",
+    "ui_source": "undecided",
+    "checkpoint": null
+  },
+  "history": []
 }

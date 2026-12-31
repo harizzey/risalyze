@@ -1,98 +1,60 @@
 ---
-description: Interactive phase-by-phase Risalyze orchestrator (/risalyze) from Onboarding and Framework Recommendation through PRD, SRS, Web Architecture, Motion-to-Stitch UI Pipeline, and Lighthouse 100 Audit.
+description: Guide new or existing web projects through scoped discovery, specification, design, full-stack implementation, testing and release planning with explicit approvals.
 ---
 
-# `/risalyze` — Interactive Phase-by-Phase Specification Orchestrator
+# /risalyze
 
-When the user invokes `/risalyze`, orchestrate the full **Specra-for-Web** specification lifecycle one phase at a time.
+Use the user's chat language and configured document language. Read AGENTS.md and the four rules first. Select the smallest relevant skill from [catalog.json](./catalog.json). Load only its SKILL.md and references needed by the active task.
 
-> **Mandatory Golden Rule:** **NEVER auto-advance across phases without explicit user approval.** At the end of every phase, present a concise summary of what was produced, surface open questions or audit findings, and **STOP** to ask for the user's confirmation before starting the next phase.
+## Start or resume
 
----
+- Identify the requested outcome. A review can finish after a read-only report. Never initialize a populated project just to answer a question.
+- When state exists, run `node .agents/workflows/state.mjs status` at the target root. Compare the first unresolved dependency, current file contents, recorded decisions and checkpoint. Recover missing files before proceeding. For legacy state explain migration and obtain permission before running `migrate`.
+- Use `node .agents/workflows/state.mjs context 4B` with the desired phase to inspect candidate file sizes in bytes. Load one vertical slice, one active methodology and only relevant sections. If token balance is unavailable say so. Before running out of room record `node .agents/workflows/state.mjs checkpoint 3A "Next SRS 8–16, REQ-001, pending conflict decision"`. Keep references and decisions, not transcripts.
+- Stop at the requested deliverable. Never cross a phase gate without the user's explicit confirmation. At each gate show scope, changes, checks actually run, blockers and one next step. Checkpoints are not approvals.
 
-## Resume & State Detection
+## Shared transition contract
 
-Before starting:
-1. Check if `.risalyze/state.json` exists in the workspace root.
-2. Read `AGENTS.md` and `.agents/rules/01..04`.
-3. If `.risalyze/state.json` exists, inspect `documents.*` and `stack_profile.preset` to determine the current phase and resume cleanly from the first incomplete or `outdated` phase (unless the user explicitly targets a specific phase).
+Run from the target. Use `node .agents/workflows/state.mjs` followed by the arguments below. For each brief, prd, srs, architecture or design change, finish writing before recording `draft DOCUMENT`. This versions the draft and invalidates dependent work. Use `node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --mode draft --stage DOCUMENT` between parts. After assembly run `--mode approval --stage DOCUMENT --strict`. Review content and all findings, then show version and wait. Only after explicit user approval run `approve DOCUMENT VERSION "actual user decision"`. Changes to approved inputs require fresh review in dependency order. Never invent decisions.
 
----
+## 0 · Entry and scope
 
-## Fase 0 — Onboarding & Cek State (`risalyze-onboarding`)
+- New project → risalyze-onboarding. Choose methodology, languages and runtime, verify paths and complete the brief. Confirm the brief via the shared contract. Leave stack undecided when uncertain.
+- Existing project → risalyze-project-analyzer first. Modes brownfield, feature, optimization, redesign and migration start with current behavior, existing stack and evidence. Audit mode ends at the report. For an approved change, preview installation only if needed. Preserve existing decisions. Reconstruct missing specifications from verified facts and obtain approvals in order.
+- For a project with current approvals, resume only the affected phase. Do not regenerate the entire project.
 
-1. If `.risalyze/state.json` or `docs/specs/brief.md` is missing:
-   - Guide the user (in `chat_language`, default Indonesian) to initialize the workspace using `risalyze-onboarding` (`init-project.ps1` / `init-project.sh` with `--runtime all` and default `--stack undecided`, `--methodology hybrid`).
-2. If already initialized:
-   - Summarize active `project_name`, `methodology`, `chat_language`, `doc_language`, `stack_profile.preset`, and document statuses.
-3. **Checkpoint Gate 0**:
-   - Confirm the initial brief/goal and preferences are accurate. **STOP and wait for user confirmation** before entering Fase 1.
+## 1 · Discovery
 
----
+Use risalyze-discovery. Resolve critical gaps in short rounds. For migration also use risalyze-migration-architect to compare keeping, improving and replacing the stack. Confirm the product scope, selected planning stack and assumptions. If the brief needs updates, review the revised brief first. Record the actual discovery decision with `confirm "user decision"`. Reconfirm after changes to stack, methodology or discovery records.
 
-## Fase 1 — Discovery & Rekomendasi Framework (`risalyze-discovery`)
+## 2 · Product
 
-1. Load `risalyze-discovery` and analyze `docs/specs/brief.md` plus user chat input.
-2. Run the **Clarification & Assumption Loop** (`1–3` focused questions on roles, auth/RBAC, core flows, SEO vs authenticated surfaces, state/offline needs, and motion references).
-3. **Needs-Based Framework Recommendation** (mandatory whenever `stack_profile.preset === "undecided"`):
-   - Gather and verify:
-     - Product requirements & domain complexity
-     - Expected traffic/concurrency scale
-     - SEO vs rich interactivity balance
-     - User / team technical background & hosting preference
-   - Present **2–3 best-fit stack options** (1 primary recommendation + alternatives) with clear trade-offs and Lighthouse 100 fit.
-4. Extract initial `REQ-xxx` backlog (MoSCoW) in compact **TOON** notation and record `clarifications` and `assumptions`.
-5. **Checkpoint Gate 1**:
-   - Present clarification answers, assumptions, `REQ-xxx` backlog, and the recommended `stack_profile`.
-   - **STOP and wait for the user** to answer questions and explicitly confirm the chosen framework (`stack_profile`) to lock into `.risalyze/state.json`.
+Use risalyze-prd-generator. Work in sections 1–7, 8–14 and 15–20. Check scope, release assignments and acceptance criteria. Stop for PRD approval.
 
----
+## 3A · Behavior and contracts
 
-## Fase 2 — Penyusunan PRD (`risalyze-prd-generator`)
+Use risalyze-srs-architect in SRS mode. Work in sections 1–7, 8–16 and 17–22. Maintain the traceability matrix as definitions are added. Stop for SRS approval.
 
-1. Verify `stack_profile.preset` is locked (not `undecided`) and critical Discovery clarifications are resolved.
-2. Load `risalyze-prd-generator` and the active `methodology` reference (`hybrid` default, or `spec-driven-ears` / `agile` / `lean` / `technical-ddd`).
-3. Generate `docs/specs/PRD.md` (20 numbered sections, Zero-Leakage, `doc_language`), update `.risalyze/state.json` (`documents.prd.status = "draft"`), and run `audit-specs.mjs`.
-4. **Checkpoint Gate 2**:
-   - Present PRD summary + audit results.
-   - **STOP and wait for explicit user approval** (`"Approve PRD"`) to set `documents.prd.status = "approved"` before Fase 3.
+## 3B · Architecture
 
----
+Use risalyze-srs-architect in architecture mode. Work in sections 1–7, 8–12 and 13–16. Include data, service, rendering and deployment decisions. For migration record the target, pilot and rollback boundaries. Stop for architecture approval.
 
-## Fase 3 — SRS & Arsitektur Web (`risalyze-srs-architect`)
+## 4A · Design
 
-Execute in two gated sub-steps (stopping for approval after each):
+Choose workflow.ui_source as direct, existing or stitch with the user. Use risalyze-ui-design-system for the canonical design. Invoke risalyze-ui-stitch-pipeline for visual reference analysis, prompts or export mapping only when applicable. For skipped motion record documents.motion_breakdown.status as skipped and a reason. Do not require a new Stitch export for direct or existing UI. Review one representative screen, then complete the design and stop for approval.
 
-1. **Fase 3A — Web SRS (`docs/specs/SRS.md`, 22 sections)**:
-   - Requires `prd.status === "approved"`.
-   - Generate `SRS.md` with EARS `FR-xxx`, measurable `NFR-xxx` (Lighthouse 4x100), idiomatic data/API models for `stack_profile`, State Management Matrix, Web Edge-Case Matrix, and RTM.
-   - Run `audit-specs.mjs`. **STOP and ask for explicit SRS approval** before Fase 3B.
-2. **Fase 3B — Web Architecture (`docs/specs/architecture.md`, 16 sections)**:
-   - Requires `srs.status === "approved"`.
-   - Generate `architecture.md` with C4 Level 1/2/3 Mermaid diagrams, idiomatic framework boundaries (Rule 04), rendering strategy (`SSR`/`SSG`/`ISR`/`CSR`), STRIDE threat modeling, caching, and SEO/CI setup.
-   - Run `audit-specs.mjs`. **STOP and ask for explicit Architecture approval** before Fase 4.
+## 4B · Implementation
 
----
+Verify all approvals with `node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --mode implementation --strict` and status before production code. Implement one approved REQ slice at a time. Use risalyze-database-engineering for persistence changes, risalyze-backend-implementation for domain and API behavior and risalyze-frontend-implementation for UI. Skip unaffected layers. Start with shared contracts, integrate real data and stop for review of the diff and test plan.
 
-## Fase 4 — Motion-to-Stitch UI Pipeline (`risalyze-ui-stitch-pipeline`)
+## 4C · Verification
 
-1. **Fase 4A — Bedah Motion Sites & Sintesis Google Stitch**:
-   - Requires `architecture.status === "approved"`.
-   - Inspect `_ref_ui/` or motion-site URLs → produce `docs/specs/motion-breakdown.md` (GPU-composited `transform`/`opacity` only, `CLS = 0`, `prefers-reduced-motion`).
-   - Synthesize **Google Stitch Prompt Pack** + 16-section `docs/specs/design.md`.
-   - **Checkpoint Gate 4A**: **STOP and wait for user approval** of `design.md` and the Google Stitch prompts before UI code generation/alignment.
-2. **Fase 4B — Stitch-to-Production PRD Alignment**:
-   - Once the user provides Google Stitch UI output, refactor it into idiomatic `stack_profile` components, wire real PRD/SRS flows, state management, and all edge cases (`loading`, `empty`, `error`, `offline`).
-   - **Checkpoint Gate 4B**: **STOP and present alignment diff summary** for user review before final audit.
+Use risalyze-flow-qa for contract, integration, browser and manual accessibility checks. Use risalyze-web-performance for server budgets, Lighthouse and field data. Return failures to the responsible layer, recheck changed builds and present remaining gaps. Get confirmation before the next slice or phase 5.
 
----
+## 5 · Acceptance
 
-## Fase 5 — Audit Akhir & Verifikasi Lighthouse 100 (`risalyze-spec-auditor`)
+Use risalyze-spec-auditor for each document and the final release evidence inventory. Review reports against the exact build. Stop if the release audit fails. Update living docs under Rule 03. Ask for final sign-off.
 
-1. Run strict automated specification audit:
-   ```bash
-   node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project . --strict
-   ```
-2. Walk through `.agents/skills/risalyze-spec-auditor/references/lighthouse-100-checklist.md` covering **Performance 100**, **Accessibility 100**, **Best Practices 100**, and **SEO 100** (GPU-composited motion, `CLS = 0`, `prefers-reduced-motion`, font/image optimization, semantic HTML, SEO metadata).
-3. Heal any `outdated` status or orphan requirements, and ensure 3-Tier Living Docs (`docs/ARCHITECTURE.md`, `docs/CHANGELOG.md`) reflect the finalized baseline.
-4. **Final Checkpoint**: Present final verification report (only reporting checks actually executed and observed) and ask user for final sign-off.
+## 6 · Delivery
+
+Use risalyze-devops-delivery for environment readiness, staging, rollout and recovery planning. Record the reviewed build, destination and approval. Publishing, production changes and deployment each require applicable explicit authorization. Stop at the plan otherwise.

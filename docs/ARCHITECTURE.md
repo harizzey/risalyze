@@ -1,6 +1,6 @@
 # Risalyze — Living System Architecture
 
-> **Single Source of Truth** | *Last Updated: 2026-12-13 (v0.1.0)*
+> **Single Source of Truth** | *Unreleased · state 1.1.0*
 
 ---
 
@@ -18,15 +18,17 @@
 
 ```mermaid
 flowchart TD
-    S0["Stage 0: risalyze-onboarding<br/>brief.md + .risalyze/state.json (stack_profile)"] --> S1["Stage 1: risalyze-discovery<br/>Discovery/Execution + Q&A + TOON REQ-xxx"]
-    S1 --> S2["Stage 2: risalyze-prd-generator<br/>PRD.md (20 Sections, Hybrid Default)"]
-    S2 -->|"Approval Gate"| S3["Stage 3: risalyze-srs-architect<br/>SRS.md (22 Sections, EARS + Edge Cases + RTM)"]
-    S3 -->|"Approval Gate"| S4["Stage 4: risalyze-srs-architect<br/>architecture.md (16 Sections, C4 + STRIDE + SEO)"]
-    S4 -->|"Approval Gate"| S5A["Stage 5A: Motion Breakdown<br/>_ref_ui/ → motion-breakdown.md"]
-    S5A --> S5B["Stage 5B: Google Stitch Prompts & design.md<br/>(16 Sections + WCAG 2.2 AA + Lighthouse 100)"]
-    S5B -->|"Approval Gate"| S5C["Stage 5C: Stitch-to-Production Alignment<br/>Idiomatic Stack Code + 100% PRD + Lighthouse 4x100"]
-    S2 -.->|"Revision"| OUT["Outdated Propagation & Section Regen"]
-    OUT -.-> Audit["risalyze-spec-auditor (audit-specs.mjs)"]
+    Existing[Read-only assessment] --> Scope[0 Scope and brief]
+    Scope --> Discovery[1 Discovery and migration options]
+    Discovery --> PRD[2 PRD]
+    PRD --> SRS[3A SRS]
+    SRS --> Arch[3B Architecture]
+    Arch --> UI[4A Design and optional Stitch]
+    UI --> Slice[4B Database, backend and frontend]
+    Slice --> QA[4C Flow QA and web performance]
+    QA -->|Revise| Slice
+    QA --> Acceptance[5 Release evidence]
+    Acceptance --> Delivery[6 Delivery plan]
 ```
 
 ---
@@ -41,5 +43,14 @@ flowchart TD
 | **Discovery & TOON** | `.agents/skills/risalyze-discovery/` | Clarification & assumption loop, needs-based framework recommendation when `undecided`, and token-compact TOON serialization. |
 | **Multi-Approach PRD** | `.agents/skills/risalyze-prd-generator/` | Modular `hybrid` (default), `spec-driven-ears`, `agile`, `lean`, `technical-ddd` over 20 PRD sections. |
 | **Web SRS & Arch** | `.agents/skills/risalyze-srs-architect/` | IEEE 830 + EARS + State/Edge-Case Matrix + C4 Mermaid + STRIDE + Rendering/SEO strategy. |
-| **UI & Stitch Pipeline** | `.agents/skills/risalyze-ui-stitch-pipeline/` | Motion-site deconstruction → Google Stitch prompting → 16-section Design System → Stitch-to-production PRD alignment. |
+| **Design** | risalyze-ui-design-system and risalyze-ui-stitch-pipeline | Canonical design with optional reference analysis and Stitch input. |
 | **Spec & Quality Auditor** | `.agents/skills/risalyze-spec-auditor/` | Zero-dependency Node.js verifier (`audit-specs.mjs`) for sections, bilingual ambiguity, EARS, RTM, zero-leakage, outdated drift, and Lighthouse signals. |
+
+
+## 4. Execution boundaries
+
+- The [catalog](../.agents/workflows/catalog.json) maps 15 on-demand skills. Project analysis runs before writes. Migration compares candidates without changing the deployed stack.
+- Both launchers invoke init-project.mjs with a shared preset catalog. Project-owned state and brief are preserved on upgrade. .risalyze/installed.json identifies unmodified managed files.
+- [State CLI](../.agents/workflows/state.mjs) records drafts, version-bound approvals, discovery inputs, checkpoints and legacy migration. Each revision invalidates descendants. A stage audit evaluates ancestors and the active stage so old downstream work can wait.
+- Implementation is one approved vertical slice. Database, backend and frontend skills share SRS contracts. Flow QA and web performance produce build-specific evidence. The auditor checks the evidence index, while reviewers assess actual results. Delivery planning never authorizes a rollout.
+- Run `node --test tests/workflow.test.mjs` from the source checkout. Temporary test targets live under .risalyze/cache and are removed by the suite.

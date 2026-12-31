@@ -23,14 +23,10 @@ Always follow the 20-section Web App PRD backbone in [web-prd-sections.md](./ref
 
 ## Execution Steps
 
-1. **Read Upstream Context**: Load `docs/specs/brief.md`, `.risalyze/state.json` (`stack_profile`, `doc_language`, `discovery.*`), and any files in `docs/specs/attachments/`.
+1. **Read Upstream Context**: Load `docs/specs/brief.md`, `.risalyze/state.json` (`stack_profile`, `doc_language`, `discovery.*`), and only the relevant indexed excerpts in `docs/specs/attachments/`.
 2. **Draft `docs/specs/PRD.md`**:
    - Output valid CommonMark Markdown in `doc_language`.
    - Enforce **Zero-Leakage** (never mention Risalyze/Specra/internal tools) and **Lighthouse 100** NFR targets.
    - Include end-to-end web flows, state expectations, and critical edge cases (`loading`, `empty`, `error`, `unauthorized`, `offline`).
-3. **Update State & Run Quality Gate**:
-   - Update `documents.prd` in `.risalyze/state.json` (`status: "draft"`, increment `version`, set `updated_at`).
-   - Run `risalyze-spec-auditor` (`audit-specs.mjs`) before asking the user to approve.
-4. **Approval Gating**:
-   - Wait for explicit user approval before setting `documents.prd.status = "approved"` and unlocking `risalyze-srs-architect`.
-   - If an already-approved PRD is later modified, mark `srs`, `architecture`, and `design` as `outdated` in `.risalyze/state.json`.
+   - Keep numbered headings stable across languages. Use Section 9 as the canonical REQ catalog including deferred work. Link release scope, priority, source and acceptance tests. Explicitly record deferred_reason in discovery for deferred non-Must items.
+3. **Review**: Use the [workflow](../../workflows/risalyze.md) draft and approval commands. Review affected sections only when revising. Revalidate assumptions, flows and acceptance criteria connected to changed IDs.

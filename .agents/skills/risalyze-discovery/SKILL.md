@@ -17,7 +17,7 @@ Use this skill after `risalyze-onboarding` has created `.risalyze/state.json` an
    - Read `.risalyze/state.json` (`interaction_mode`, `chat_language`, `stack_profile`, `discovery.requirements`, `discovery.clarifications`, `discovery.assumptions`) and `docs/specs/brief.md`.
 2. **Respect Interaction Mode**:
    - **Discovery Mode (Default)**: Identify missing web scope (user roles, auth/RBAC, core workflows, data ownership, state/offline expectations, SEO/public vs authenticated routes, motion/UI references). Formulate **1–3 focused clarification questions** and record unconfirmed assumptions explicitly. See [clarification-loop.md](./references/clarification-loop.md).
-   - **Execution Mode**: Do not ask open-ended questions unless `stack_profile.preset === "undecided"`, in which case present a concise framework recommendation for confirmation before locking state.
+   - **Execution Mode**: Resolve only blocking decisions. When `stack_profile.preset === "undecided"`, present a concise framework recommendation for confirmation before locking state.
 3. **Needs-Based Framework Recommendation (When `stack_profile.preset === "undecided"`)**:
    - Before recommending any stack, ensure you have gathered:
      1. **Product Requirements & Domain Complexity** (content/marketing vs interactive SaaS/dashboard vs complex workflows)
@@ -28,6 +28,7 @@ Use this skill after `risalyze-onboarding` has created `.risalyze/state.json` an
    - Wait for user confirmation, then write the finalized `stack_profile` into `.risalyze/state.json` and `docs/specs/brief.md`.
 4. **Extract & Persist Structured Backlog**:
    - Assign incremental keys (`REQ-001`, `REQ-002`, ...) with categories (`functional`, `non-functional`, `business-rule`, `ui-ux`) and MoSCoW priorities (`Must Have`, `Should Have`, `Could Have`, `Won't Have`).
-   - Use compact **TOON** notation ([toon-format.md](./references/toon-format.md)) when storing or transferring requirement matrices across pipeline stages to reduce token overhead.
+   - Keep JSON as the authoritative record. Use compact **TOON** notation ([toon-format.md](./references/toon-format.md)) when transferring requirement matrices across pipeline stages to reduce token overhead.
+   - Persist key, priority, source and acceptance criteria per requirement. Questions have id, question, blocking, answer and affected REQ IDs. Record assumption status and blocking explicitly. Reuse decisions on resume.
 5. **Handoff Gate**:
-   - Once all `Must Have` clarifications are answered, `stack_profile.preset` is no longer `undecided`, and core assumptions are confirmed by the user, proceed to `risalyze-prd-generator`.
+   - Once all `Must Have` clarifications are answered, `stack_profile.preset` is no longer `undecided`, and core assumptions are confirmed by the user, record brief changes first, then follow the [workflow](../../workflows/risalyze.md) confirmation step. Do not advance on a preset alone.

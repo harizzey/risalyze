@@ -1,4 +1,4 @@
-# Google Stitch Prompt & Spec Synthesis (Stage 5B)
+# Google Stitch Prompt & Spec Synthesis (Phase 4A)
 
 Combine `docs/specs/motion-breakdown.md` + Approved `PRD.md` + `SRS.md` + `stack_profile` into structured prompts ready for **Google Stitch** (embed these inside Section 8 & Appendix/Prompt Pack of `docs/specs/design.md`).
 

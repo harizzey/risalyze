@@ -5,10 +5,12 @@
  * Modes:
  *   --self-test           Validate the Risalyze repository itself (.agents/, rules, skills, templates)
  *   --project <dir>       Audit a target web app project containing .risalyze/state.json & docs/specs/
+ *   --mode setup|draft|approval|implementation|release  Stage or release checks
  *   --strict              Treat warnings as non-zero exit failures
  */
 
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import process from "node:process";
 
@@ -99,6 +101,7 @@ const DESIGN_SECTIONS = [
 ];
 
 const AMBIGUOUS_TERMS = [
+  "lightweight", "modern", "etc", "ringan", "responsif", "dll", "dsb", "dan lain-lain",
   "fast",
   "user-friendly",
   "as soon as possible",
@@ -123,14 +126,23 @@ const AMBIGUOUS_TERMS = [
 ];
 
 function parseArgs(argv) {
-  const opts = { selfTest: false, project: ".", strict: false, allowSelfDomain: false };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--self-test") opts.selfTest = true;
-    else if (a === "--strict") opts.strict = true;
-    else if (a === "--allow-self-domain") opts.allowSelfDomain = true;
-    else if (a === "--project" && argv[i + 1]) opts.project = argv[++i];
+  const opts = { project: ".", mode: "project" };
+  while (argv.length) {
+    const arg = argv.shift();
+    if (arg === "--self-test") opts.selfTest = true;
+    else if (arg === "--strict") opts.strict = true;
+    else if (arg === "--json") opts.json = true;
+    else if (arg === "--allow-self-domain") opts.allowSelfDomain = true;
+    else if (["--project","--mode","--stage","--revision"].includes(arg) && argv[0] && !argv[0].startsWith("--")) {
+      opts[arg.slice(2)] = argv.shift();
+    } else throw Error("Unknown or incomplete option " + arg);
   }
+  if (!["setup","draft","approval","implementation","release","project"].includes(opts.mode)) throw Error("Invalid audit mode");
+  if (["draft","approval"].includes(opts.mode) ? !order.includes(opts.stage) : opts.stage !== undefined) {
+    throw Error("Use --stage brief|prd|srs|architecture|design only with --mode draft or approval");
+  }
+  if (opts.selfTest && opts.mode !== "project") throw Error("Self-test cannot audit project stages");
+  if (opts.mode === "release" && !opts.revision) throw Error("Release requires --revision BUILD_ID");
   return opts;
 }
 
@@ -168,7 +180,7 @@ function detectAmbiguityInLines(content, docLabel, findings) {
     const line = lines[i];
     if (!reqLineRegex.test(line)) continue;
     const lower = line.toLowerCase();
-    if (metricHintRegex.test(line)) continue;
+    if (metricHintRegex.test(line.replace(/\b(?:REQ|FR|NFR)-\d+\b/g, ""))) continue;
     for (const term of AMBIGUOUS_TERMS) {
       const termRegex = new RegExp(`\\b${escapeRegex(term)}\\b`, "i");
       if (termRegex.test(lower)) {
@@ -183,26 +195,9 @@ function detectAmbiguityInLines(content, docLabel, findings) {
   }
 }
 
-function checkEarsOnFR(srsContent, methodology, findings) {
-  if (methodology !== "spec-driven-ears" && methodology !== "hybrid") return;
-  const lines = srsContent.split(/\r?\n/);
-  const frRegex = /\bFR-\d+\b/;
-  const shallRegex = /\b(shall|must|harus|wajib)\b/i;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (frRegex.test(line) && !line.trim().startsWith("|") && !shallRegex.test(line)) {
-      findings.push({
-        severity: "warning",
-        code: "ears_missing_modal",
-        message: `SRS.md:${i + 1} references an FR-xxx statement without EARS modal ("SHALL" / "HARUS").`,
-      });
-    }
-  }
-}
-
 function checkZeroLeakage(content, docLabel, allowSelfDomain, findings) {
   if (allowSelfDomain) return;
-  const leaked = ["MQ-Studio", "Specra", "Risalyze"];
+  const leaked = ["MQ-Studio", "Specra", "Risalyze", "Antigravity", "Claude Code", "Gemini CLI"];
   for (const token of leaked) {
     if (new RegExp(`\\b${token}\\b`, "i").test(content)) {
       findings.push({
@@ -257,14 +252,12 @@ function runSelfTest(rootDir) {
   }
 
   const skillsDir = path.join(rootDir, ".agents", "skills");
-  const expectedSkills = [
-    "risalyze-onboarding",
-    "risalyze-discovery",
-    "risalyze-prd-generator",
-    "risalyze-srs-architect",
-    "risalyze-ui-stitch-pipeline",
-    "risalyze-spec-auditor",
-  ];
+  const catalog = load(path.join(rootDir,".agents/workflows/catalog.json"));
+  const expectedSkills = Object.keys(catalog).map(id => "risalyze-"+id);
+  const workflow = fs.readFileSync(path.join(rootDir,".agents/workflows/risalyze.md"),"utf8");
+  if (expectedSkills.length !== 15 || expectedSkills.some(id => !workflow.includes(id))) {
+    findings.push({severity:"error",code:"skill_routing",message:"Expected 15 routed skills"});
+  }
   for (const sk of expectedSkills) {
     const skDir = path.join(skillsDir, sk);
     const skFile = path.join(skDir, "SKILL.md");
@@ -277,7 +270,7 @@ function runSelfTest(rootDir) {
     if (!fmMatch) {
       findings.push({ severity: "error", code: "invalid_frontmatter", message: `${sk}/SKILL.md missing YAML frontmatter` });
     } else {
-      if (!/^name:\s*\S+/m.test(fmMatch[1]) || !/^description:\s*/m.test(fmMatch[1])) {
+      if (!fmMatch[1].split(/\r?\n/).includes("name: "+sk) || !/^description:\s*/m.test(fmMatch[1])) {
         findings.push({ severity: "error", code: "incomplete_frontmatter", message: `${sk}/SKILL.md frontmatter requires name and description` });
       }
     }
@@ -330,125 +323,189 @@ function runSelfTest(rootDir) {
   return findings;
 }
 
-function runProjectAudit(projectRoot, opts) {
-  const findings = [];
-  const stateFile = path.join(projectRoot, ".risalyze", "state.json");
-  if (!fs.existsSync(stateFile)) {
-    findings.push({
-      severity: "error",
-      code: "missing_state",
-      message: `Missing ${path.relative(projectRoot, stateFile) || ".risalyze/state.json"}. Run risalyze-onboarding first.`,
+const order = ["brief","prd","srs","architecture","design"];
+const headings = {prd:PRD_SECTIONS,srs:SRS_SECTIONS,architecture:ARCH_SECTIONS,design:DESIGN_SECTIONS};
+const load = file => JSON.parse(fs.readFileSync(file,"utf8").replace(/^\uFEFF/,""));
+const fingerprint = text => createHash("sha256").update(text.replace(/\r\n/g,"\n")).digest("hex");
+
+function splitSections(text, expected, key, partial, fail) {
+  const sections = new Map();
+  let current, fence;
+  for (const line of text.replace(/<!--[\s\S]*?-->/g,"").split(/\r?\n/)) {
+    const marker = line.match(/^ {0,3}(\x60{3,}|~{3,})/);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1].startsWith(fence)) fence = null;
+      continue;
+    }
+    const heading = !fence && line.match(/^##\s+(\d+)\.\s+(\S.*)$/);
+    if (heading) {
+      const n = Number(heading[1]);
+      if (n < 1 || n > expected.length || sections.has(n) || n <= current) fail("section_order",key+" section "+n);
+      current = n;
+      sections.set(n,[]);
+    } else if (current) sections.get(current).push(fence ? (line.trim() ? "[code]" : "") : line);
+  }
+  if (fence) fail("unclosed_fence",key);
+  if (!partial) {
+    if (/\{\{[^}]+\}\}/.test(text)) fail("placeholder",key);
+    expected.forEach((title,i)=>{
+      const body = sections.get(i+1);
+      if (!body) fail("missing_section",key+" "+(i+1)+" "+title);
+      else if (!body.join("\n").replace(/<!--[\s\S]*?-->/g,"").trim()) fail("empty_section",key+" "+(i+1));
     });
-    return findings;
   }
+  return n => (sections.get(n)||[]).join("\n");
+}
 
-  let state;
-  try {
-    state = JSON.parse(fs.readFileSync(stateFile, "utf8").replace(/^\uFEFF/, ""));
-  } catch (err) {
-    findings.push({ severity: "error", code: "invalid_state_json", message: `Invalid .risalyze/state.json: ${err.message}` });
-    return findings;
+function trace(prd,srs,requirements,fail) {
+  const ids = new Set(prd(9).match(/\bREQ-\d+\b/g)||[]);
+  const deferred = new Set(), seen = new Set();
+  for (const req of requirements) {
+    if (!/^REQ-\d+$/.test(req?.key)) { fail("invalid_requirement",String(req?.key)); continue; }
+    if (seen.has(req.key)) fail("duplicate_requirement",req.key);
+    seen.add(req.key);
+    if (!ids.has(req.key)) fail("missing_requirement",req.key+" absent from PRD 9");
+    if (req.priority==="Won't Have" || (req.deferred_reason?.trim() && req.priority!=="Must Have")) deferred.add(req.key);
   }
-
-  if (!state.stack_profile || !state.stack_profile.preset) {
-    findings.push({ severity: "error", code: "missing_stack_profile", message: ".risalyze/state.json is missing stack_profile.preset." });
-  }
-  const lh = state.lighthouse_target;
-  if (!lh || lh.performance !== 100 || lh.accessibility !== 100 || lh.best_practices !== 100 || lh.seo !== 100) {
-    findings.push({ severity: "error", code: "lighthouse_target_invalid", message: "lighthouse_target must enforce 100 across all 4 categories." });
-  }
-
-  const readIfPresent = (relPath) => {
-    if (!relPath) return null;
-    const full = path.join(projectRoot, relPath);
-    return fs.existsSync(full) ? fs.readFileSync(full, "utf8") : null;
-  };
-
-  const docs = state.documents || {};
-  const prdText = readIfPresent(docs.prd?.path || "docs/specs/PRD.md");
-  const srsText = readIfPresent(docs.srs?.path || "docs/specs/SRS.md");
-  const archText = readIfPresent(docs.architecture?.path || "docs/specs/architecture.md");
-  const designText = readIfPresent(docs.design?.path || "docs/specs/design.md");
-
-  if (prdText) {
-    if (state.stack_profile?.preset === "undecided") {
-      findings.push({
-        severity: "warning",
-        code: "undecided_stack_for_prd",
-        message: "PRD.md exists while stack_profile.preset is still 'undecided'. Confirm recommended framework in .risalyze/state.json.",
-      });
-    }
-    checkNumberedSections(prdText, PRD_SECTIONS, "PRD.md", findings);
-    detectAmbiguityInLines(prdText, "PRD.md", findings);
-    checkZeroLeakage(prdText, "PRD.md", opts.allowSelfDomain, findings);
-  }
-  if (srsText) {
-    if (state.stack_profile?.preset === "undecided") {
-      findings.push({
-        severity: "error",
-        code: "undecided_stack_for_srs",
-        message: "SRS.md cannot be finalized while stack_profile.preset is 'undecided'. Lock stack_profile first.",
-      });
-    }
-    if (docs.prd?.status !== "approved") {
-      findings.push({ severity: "error", code: "gating_violation", message: "SRS.md exists while PRD status is not 'approved'." });
-    }
-    checkNumberedSections(srsText, SRS_SECTIONS, "SRS.md", findings);
-    detectAmbiguityInLines(srsText, "SRS.md", findings);
-    checkEarsOnFR(srsText, state.methodology || "hybrid", findings);
-    checkZeroLeakage(srsText, "SRS.md", opts.allowSelfDomain, findings);
-
-    // Traceability check for REQ-xxx in state.json or PRD.md
-    const reqKeys = new Set((state.discovery?.requirements || []).map((r) => r.key).filter(Boolean));
-    if (prdText) {
-      for (const m of prdText.matchAll(/\bREQ-\d+\b/g)) reqKeys.add(m[0]);
-    }
-    for (const key of reqKeys) {
-      if (!srsText.includes(key)) {
-        findings.push({
-          severity: "warning",
-          code: "orphan_requirement",
-          message: `Orphan Requirement: ${key} is not referenced in SRS.md.`,
-        });
+  if (!ids.size) fail("missing_catalog","Define REQ IDs in PRD 9");
+  for (const id of ids) if (!seen.has(id)) fail("unconfirmed_requirement",id+" missing from discovery");
+  if (!srs) return;
+  const defined = new Set(), linked = new Set(), tests = new Set();
+  for (const [n,prefix] of [[6,"FR"],[7,"NFR"]]) {
+    for (const line of srs(n).split("\n")) {
+      const id = line.match(new RegExp("\\b"+prefix+"-\\d+\\b"))?.[0];
+      if (!id) continue;
+      if (line.replace(id,"").replace(/[|*\x60\s:-]/g,"")==="") fail("empty_spec",id);
+      if (defined.has(id)) fail("duplicate_spec",id);
+      defined.add(id);
+      if (n===6 && !/\b(?:the system shall|sistem harus)\s+\p{L}/iu.test(line.replace(/[*_\x60]/g,""))) {
+        fail("ears_missing_modal",id+" requires THE SYSTEM SHALL or SISTEM HARUS and a response");
       }
     }
   }
-  if (archText) {
-    checkNumberedSections(archText, ARCH_SECTIONS, "architecture.md", findings);
-    checkZeroLeakage(archText, "architecture.md", opts.allowSelfDomain, findings);
+  if (![...defined].some(id=>id.startsWith("FR-"))) fail("missing_fr","Define behavior in SRS 6");
+  if (![...defined].some(id=>id.startsWith("NFR-"))) fail("missing_nfr","Define quality targets in SRS 7");
+  const mapped = new Set();
+  for (const line of srs(21).split("\n")) {
+    if (!line.includes("|") || !/\b(?:REQ|FR|NFR)-\d+\b/.test(line)) continue;
+    const cells = line.trim().replace(/^\||\|$/g,"").split("|").map(v=>v.replace(/[\x60*]/g,"").trim());
+    const [req,spec,route,test] = cells;
+    if (!ids.has(req) || !defined.has(spec) || !route || !/\bT-\d+\b/.test(test||"")) {
+      fail("invalid_rtm_row",line); continue;
+    }
+    linked.add(req);
+    mapped.add(spec);
+    if (!deferred.has(req)) for (const id of test.match(/\bT-\d+\b/g)) tests.add(id);
   }
-  if (designText) {
-    checkNumberedSections(designText, DESIGN_SECTIONS, "design.md", findings);
-    checkZeroLeakage(designText, "design.md", opts.allowSelfDomain, findings);
-    checkLighthouseSignals(designText, "design.md", findings);
-  }
+  for (const id of ids) if (!deferred.has(id) && !linked.has(id)) fail("orphan_requirement",id+" absent from SRS 21");
+  for (const id of defined) if (!mapped.has(id)) fail("unmapped_spec",id);
+  if (!tests.size) fail("missing_tests","At least one active test ID required");
+  return tests;
+}
 
-  // Outdated propagation check
-  if (docs.prd?.updated_at && docs.srs?.updated_at && new Date(docs.prd.updated_at) > new Date(docs.srs.updated_at)) {
-    findings.push({
-      severity: "error",
-      code: "outdated_srs",
-      message: "PRD was updated after SRS; mark SRS as 'outdated' and resynchronize.",
-    });
+function runProjectAudit(root,opts) {
+  const findings = [];
+  const fail = (code,message)=>findings.push({severity:"error",code,message});
+  const file = path.join(root,".risalyze/state.json");
+  if (!fs.existsSync(file)) { fail("missing_state",file); return findings; }
+  const state = load(file);
+  if (!["1.0.0","1.1.0"].includes(state.schema_version)) fail("schema","Unsupported schema");
+  const docs = state.documents || {};
+  const stage = opts.mode==="setup" ? "brief" : opts.stage;
+  const end = stage ? order.indexOf(stage) : order.length-1;
+  const release = opts.mode==="release";
+  const requireApproved = release || opts.mode==="implementation";
+  const preset = state.stack_profile?.preset;
+  if (!preset) fail("missing_stack_profile","Missing preset");
+  if (!state.discovery || !Array.isArray(state.discovery.requirements)) fail("invalid_discovery","Missing discovery requirements array");
+  if (["performance","accessibility","best_practices","seo"].some(k=>state.lighthouse_target?.[k]!==100)) {
+    fail("lighthouse_target_invalid","All four targets must equal 100");
   }
-
+  if (stage!=="brief" && state.discovery?.status==="confirmed") {
+    const signature = fingerprint(JSON.stringify([state.stack_profile,state.methodology,state.discovery.requirements,state.discovery.clarifications,state.discovery.assumptions]));
+    if (signature!==state.discovery.baseline) fail("discovery_changed","Reconfirm discovery after reviewing changes");
+  }
+  const sections = {};
+  for (const [i,key] of order.slice(0,end+1).entries()) {
+    const doc = docs[key];
+    if (!doc?.path || !["draft","pending","approved","locked","outdated"].includes(doc.status)) {
+      fail("invalid_document",key); continue;
+    }
+    const full = path.resolve(root,doc.path);
+    const exists = fs.existsSync(full);
+    if (!exists && !requireApproved && !stage && i>0 && ["pending","locked"].includes(doc.status)) continue;
+    const text = exists ? fs.readFileSync(full,"utf8") : "";
+    if (!text.trim()) fail("missing_document",key+" is missing or empty");
+    if (opts.mode==="approval" && key===stage && (doc.status!=="draft" || doc.draft_digest!==fingerprint(text))) {
+      fail("unrecorded_draft","Record the current draft before approval");
+    }
+    if (doc.status==="outdated" && opts.mode!=="setup") fail("outdated_"+key,key+" needs review");
+    if (doc.status==="approved" && state.schema_version==="1.1.0" &&
+        (!doc.approved_at || !state.history?.some(h=>h.id===key && h.version===doc.version && h.digest===doc.digest && h.decision))) {
+      fail("missing_decision",key+" lacks versioned approval evidence");
+    }
+    if (doc.status==="approved" && (doc.digest || state.schema_version==="1.1.0") && doc.digest!==fingerprint(text)) {
+      fail("stale_approval",key+" changed or lacks an approval digest");
+    }
+    if ((requireApproved || (stage && i<end)) && doc.status!=="approved") fail("gating_violation",key+" requires approval");
+    if (i===0) {
+      if (opts.mode==="approval" && /Describe the core problem|List primary user personas|List must-have capabilities/.test(text)) fail("empty_brief","Complete the brief first");
+      continue;
+    }
+    if (preset==="undecided" || (state.schema_version==="1.1.0" && state.discovery?.status!=="confirmed")) {
+      fail("discovery_pending","Confirm discovery and stack before "+key);
+    }
+    for (const parent of order.slice(0,i)) {
+      const p = docs[parent];
+      if (p?.status!=="approved") fail("gating_violation",key+" requires approval of "+parent);
+      if (Date.parse(p?.updated_at)>Date.parse(doc.updated_at) || (doc.based_on && doc.based_on[parent]!==p?.version)) {
+        fail("outdated_"+key,key+" depends on a newer "+parent);
+      }
+    }
+    const partial = opts.mode==="draft" && stage===key;
+    sections[key] = splitSections(text,headings[key],key,partial,fail);
+    checkZeroLeakage(text,key,opts.allowSelfDomain,findings);
+    if (["prd","srs"].includes(key)) detectAmbiguityInLines(text,key,findings);
+    if (key==="design" && !partial) checkLighthouseSignals(text,key,findings);
+  }
+  let tests = new Set();
+  if (sections.prd && !(opts.mode==="draft" && stage==="prd")) {
+    tests = trace(sections.prd,opts.mode==="draft" && stage==="srs" ? null : sections.srs,
+      state.discovery?.requirements || [],fail) || tests;
+  }
+  if (requireApproved && state.schema_version!=="1.1.0") fail("legacy_state","Migrate and review approvals first");
+  if (release) {
+    const proof = state.evidence;
+    if (!proof || proof.revision!==opts.revision || proof.design_version!==docs.design?.version) {
+      fail("stale_evidence","Supply evidence for this build and design version");
+    }
+    for (const id of ["build","accessibility","lighthouse",...tests]) {
+      const result = proof?.checks?.[id];
+      const report = typeof result?.path==="string" && result.path ? fs.statSync(path.resolve(root,result.path),{throwIfNoEntry:false}) : null;
+      if (result?.status!=="pass" || !report?.isFile() || !report.size) {
+        fail("missing_evidence",id+" needs a passing result and report file");
+      }
+    }
+  }
   return findings;
 }
 
-const opts = parseArgs(process.argv.slice(2));
-const findings = opts.selfTest
-  ? runSelfTest(path.resolve(opts.project))
-  : runProjectAudit(path.resolve(opts.project), opts);
-
-const errors = findings.filter((f) => f.severity === "error");
-const warnings = findings.filter((f) => f.severity === "warning");
-
-console.log(`Risalyze Audit (${opts.selfTest ? "self-test" : `project: ${path.resolve(opts.project)}`})`);
-console.log(`Summary: ${errors.length} error(s), ${warnings.length} warning(s)`);
-for (const f of findings) {
-  console.log(`  [${f.severity.toUpperCase()}] (${f.code}) ${f.message}`);
-}
-
-if (errors.length > 0 || (opts.strict && warnings.length > 0)) {
-  process.exit(1);
+try {
+  const opts = parseArgs(process.argv.slice(2));
+  const root = path.resolve(opts.project);
+  const findings = opts.selfTest ? runSelfTest(root) : runProjectAudit(root,opts);
+  const errors = findings.filter(f=>f.severity==="error").length;
+  const warnings = findings.length-errors;
+  const mode = opts.selfTest ? "self-test" : opts.mode;
+  if (opts.json) console.log(JSON.stringify({mode,errors,warnings,findings}));
+  else {
+    console.log("Risalyze Audit ("+mode+")");
+    console.log("Summary: "+errors+" error(s), "+warnings+" warning(s)");
+    for (const f of findings) console.log("  ["+f.severity.toUpperCase()+"] ("+f.code+") "+f.message);
+  }
+  if (errors || ((opts.strict || ["approval","implementation","release"].includes(mode)) && warnings)) process.exitCode=1;
+} catch (err) {
+  console.error("Audit failed:",err.message);
+  process.exitCode=2;
 }

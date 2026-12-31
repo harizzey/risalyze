@@ -4,6 +4,14 @@ All notable changes to **Risalyze** are documented in this file following [Keep 
 
 ---
 
+## [Unreleased]
+
+- Expand the workflow to 15 on-demand skills across new and existing projects, framework evaluation, optional Stitch, implementation, QA and delivery.
+- Share ten presets and one Node.js installer between Bash and PowerShell. Add previews and tracked upgrades, preserve project files and reject destructive force resets.
+- Add state 1.1.0 migration, checkpoints, context sizing, versioned decisions and downstream invalidation.
+- Separate setup, partial drafts, approval, implementation and release audits. Check exact RTM links and the build evidence index.
+- Support Codex alongside the existing runtimes. Cover colored terminal output and Windows PowerShell fallback in the cross-platform regression suite.
+
 ## [0.1.0] — 2026-12-13
 
 ### Added

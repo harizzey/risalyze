@@ -1,12 +1,12 @@
 # AGENTS.md — Authoritative Guidelines for Risalyze AI Agents & Developers
 
-This document is the **Single Source of Truth (SSOT)** for all AI coding agents (**Antigravity**, **Claude Code**, **Gemini CLI**) and developers using or contributing to **Risalyze**. Every agent MUST read and enforce these rules before and during any specification, design, or scaffolding task.
+This document is the **Single Source of Truth (SSOT)** for all AI coding agents (**Codex**, **Antigravity**, **Claude Code**, **Gemini CLI**) and developers using or contributing to **Risalyze**. Every agent MUST read and enforce these rules before and during any specification, design, or scaffolding task.
 
 ---
 
 ## 1. Mission & Identity
 
-- **Project Name**: Risalyze (Web App Requirements & UI Engineering System)
+- **Project Name**: Risalyze (Full-Stack Software Engineering Workflow)
 - **Foundation**: Built on the core engineering DNA of **Specra** (4 Specialist Personas, Discovery-vs-Execution loop, Approval Gating, Change Impact Healing, TOON compact backlog, Zero-Leakage Isolation, and 3-Tier Living Docs), specialized end-to-end for **modern Web Applications**.
 - **Primary Objective**: Transform vague web app ideas, motion site references, and briefs into verified, implementation-ready specifications:
   1. **Brief & Stack Profile** (`brief.md`, `.risalyze/state.json`)
@@ -33,7 +33,7 @@ Risalyze organizes specification engineering into **4 Specialist Personas** oper
    - Outputs `architecture.md` (16 sections) with C4 Level 1/2/3 Mermaid diagrams, idiomatic framework topology, rendering strategy (SSR/SSG/ISR/CSR), API contracts, STRIDE threat modeling, and deployment topology.
 4. **UI/UX Agent (`ui-ux-agent`)**:
    - Inherits **Approved PRD** + **Approved SRS** + **Approved Architecture** + `stack_profile`.
-   - Runs `risalyze-ui-stitch-pipeline`: deconstructs motion-site references (`_ref_ui/` → `motion-breakdown.md`), synthesizes Google Stitch design prompts/specs, produces `design.md` (16 sections), and aligns Stitch-generated UI back to production code with 100% PRD compliance.
+   - Runs `risalyze-ui-design-system` with optional `risalyze-ui-stitch-pipeline`: deconstructs motion-site references (`_ref_ui/` → `motion-breakdown.md`), synthesizes Google Stitch design prompts/specs, produces `design.md` (16 sections), and aligns Stitch-generated UI back to production code with 100% PRD compliance.
 
 ### Full Cascading Approval Gating Rules
 - **Strict Upstream Lock**: Downstream artifacts (`SRS.md`, `architecture.md`, `design.md`, and production code) MUST NOT be finalized or marked approved until every upstream dependency is `approved` in `.risalyze/state.json`.
@@ -74,14 +74,20 @@ Risalyze organizes specification engineering into **4 Specialist Personas** oper
 
 ---
 
-## 5. Multi-Agent Discovery, Interactive Workflow & Skills Map
+## 5. Full-stack routing and decisions
 
-- **Interactive Orchestrator (`/risalyze`)**: [`.agents/workflows/risalyze.md`](./.agents/workflows/risalyze.md) guides users phase-by-phase (Fase 0 → Fase 5), stopping for explicit user confirmation at every gate.
-- **Skills (Progressive Disclosure under `.agents/skills/`)**: load full `SKILL.md` and `references/` only when executing that stage:
+Follow [the workflow](./.agents/workflows/risalyze.md) and [phase catalog](./.agents/workflows/catalog.json). Read only the active skill and the references needed for that task. Keep the four specialist personas for specification work. Use the following 15 skills on demand.
 
-- `risalyze-onboarding` — Project brief capture, default `undecided` `stack_profile` initialization, `.agents/workflows/` + skills scaffolding.
-- `risalyze-discovery` — Requirement elicitation, Q&A clarification loop, needs-based framework recommendation (when `undecided`), assumption tracking, and TOON backlog extraction.
-- `risalyze-prd-generator` — 20-section Web PRD generation (`hybrid` default, `spec-driven-ears`, `agile`, `lean`, `technical-ddd`).
-- `risalyze-srs-architect` — 22-section IEEE 830 Web SRS + 16-section Web Architecture (`C4`, API, STRIDE, state & edge cases).
-- `risalyze-ui-stitch-pipeline` — Motion site breakdown → Google Stitch prompt synthesis → `design.md` → Stitch-to-Production PRD alignment.
-- `risalyze-spec-auditor` — Structural completeness, EARS compliance, ID/EN ambiguity detection, RTM audit, and Lighthouse 100 verification.
+| Phase | Skills |
+|---|---|
+| 0 | risalyze-project-analyzer for read-only existing project review, risalyze-onboarding for setup |
+| 1 | risalyze-discovery, risalyze-migration-architect for framework decisions |
+| 2 | risalyze-prd-generator |
+| 3A / 3B | risalyze-srs-architect for SRS then architecture, risalyze-migration-architect for migration ADRs |
+| 4A | risalyze-ui-design-system, optional risalyze-ui-stitch-pipeline |
+| 4B | risalyze-database-engineering, risalyze-backend-implementation, risalyze-frontend-implementation |
+| 4C | risalyze-flow-qa, risalyze-web-performance |
+| 5 and each review | risalyze-spec-auditor |
+| 6 | risalyze-devops-delivery |
+
+Use `node .agents/workflows/state.mjs status` in initialized targets. Use the shared draft, confirm, checkpoint and approve operations. Record approval only for the version the user actually reviewed. Existing project assessment can stop without initialization. Keep publication, deployment and live migrations separate from document acceptance. Never mark an unmeasured Lighthouse target as achieved.

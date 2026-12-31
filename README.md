@@ -4,10 +4,10 @@
 
 **Framework-First AI Requirements Engineering & UI Specification System for Web Applications**
 
-Turn vague web app ideas, briefs, and motion-site references into verified, production-ready specifications: **PRD (20 Sections)**, **IEEE 830 SRS (22 Sections)**, **Web Architecture (16 Sections)**, **Design System & Google Stitch Prompts (16 Sections)** — engineered for **Google Lighthouse 100**.
+A full-stack workflow for new and existing web applications, from product discovery and architecture to implementation, verification and delivery planning.
 
 [![Foundation](https://img.shields.io/badge/Foundation-Specra_DNA-6366F1?style=flat)](https://github.com/luftinur/Specra)
-[![Runtimes](https://img.shields.io/badge/Agents-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI-10B981?style=flat)](#multi-agent-support-ssot)
+[![Runtimes](https://img.shields.io/badge/Agents-Codex_%7C_Antigravity_%7C_Claude_Code_%7C_Gemini_CLI-10B981?style=flat)](#multi-agent-support-ssot)
 [![Lighthouse](https://img.shields.io/badge/Hard_Constraint-Lighthouse_4x100-F59E0B?style=flat)](#hard-constraint--google-lighthouse-100)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](./LICENSE)
 
@@ -21,7 +21,7 @@ Turn vague web app ideas, briefs, and motion-site references into verified, prod
 
 **Risalyze** adopts the proven engineering DNA of **Specra**—4 Specialist Personas, Discovery-vs-Execution mode, interactive Clarification & Assumption Loops, strict Approval Gating, Change Impact Healing, TOON compact backlogs, Zero-Leakage Isolation, and 3-Tier Living Documentation—and translates it into a **native, zero-app, Git-ready AI agent/skill repository** specialized for **modern Web Applications**.
 
-Instead of shipping a separate desktop binary, Risalyze runs directly inside **Google Antigravity**, **Claude Code**, or **Gemini CLI** using `AGENTS.md` and `.agents/` as the **Single Source of Truth**.
+Instead of shipping a separate desktop binary, Risalyze runs directly inside **Codex**, **Google Antigravity**, **Claude Code**, or **Gemini CLI** using `AGENTS.md` and `.agents/` as the **Single Source of Truth**.
 
 ---
 
@@ -29,13 +29,16 @@ Instead of shipping a separate desktop binary, Risalyze runs directly inside **G
 
 ```mermaid
 flowchart LR
+    X["Existing project assessment"] --> A
     A["💡 Brief & Stack Choice<br/>(stack_profile)"] --> B["💬 Discovery & Q&A Loop<br/>(REQ-xxx + TOON)"]
     B --> C["📋 Product Analyst<br/>PRD (20 Sections, Hybrid)"]
     C --> D{"🔒 Approval Gate"}
     D -- "Approved" --> E["⚙️ System Analyst<br/>Web SRS (22 Sections, EARS + RTM)"]
     E --> F["🏗️ Software Architect<br/>Web Architecture (16 Sections, C4 + STRIDE)"]
-    F --> G["🎨 UI/UX Agent<br/>Motion Sites → Google Stitch → Design System"]
-    G --> H["🔄 Stitch-to-Prod Alignment<br/>100% PRD + Lighthouse 4x100 Audit"]
+    F --> G["Design system and optional Stitch"]
+    G --> H["Database, backend and frontend"]
+    H --> I["Flow QA and web performance"]
+    I --> J["Acceptance and release plan"]
 ```
 
 ### Key Specra DNA Retained & Enhanced for Web Apps
@@ -80,6 +83,8 @@ See [`.agents/rules/04-framework-sustainability.md`](./.agents/rules/04-framewor
 
 ## 🎨 UI Pipeline: Motion Sites → Google Stitch → PRD Alignment
 
+This is an optional path. Direct design and existing components can go straight to `risalyze-ui-design-system`. The frontend skill owns integration after design approval.
+
 Implemented in `.agents/skills/risalyze-ui-stitch-pipeline/`:
 1. **Motion Site Deconstruction**: Dissects motion-site references (stored locally in git-ignored `_ref_ui/` or URLs) into layout grids, typography scales, color tokens, scroll/hover choreography, and GPU-safe animation specs (`motion-breakdown.md`).
 2. **Google Stitch Prompt Synthesis**: Combines the motion breakdown + approved PRD/SRS (`FR-xxx`, user flows, edge cases, and `stack_profile`) into structured prompts and screen specs ready for **Google Stitch** (with Lighthouse 100 constraints baked in).
@@ -103,6 +108,7 @@ Risalyze uses **`AGENTS.md` and `.agents/` as the Single Source of Truth**—wit
 
 | Runtime | Entrypoint / Adapter | How It Works |
 |---|---|---|
+| **OpenAI Codex** | `AGENTS.md` + `.agents/skills/` | Open the target folder and ask Codex to follow `.agents/workflows/risalyze.md`. |
 | **Google Antigravity** | `AGENTS.md` + `.agents/rules/` + `.agents/skills/` | Native hierarchical discovery & Progressive Disclosure. |
 | **Claude Code** | `CLAUDE.md` + `.claude/skills` (linked/mapped to `.agents/skills`) | Thin adapter pointing directly to `AGENTS.md` and `.agents/`. |
 | **Gemini CLI** | `GEMINI.md` + `.gemini/` (linked/mapped to `.agents/`) | Thin adapter pointing directly to `AGENTS.md` and `.agents/`. |
@@ -111,8 +117,10 @@ Risalyze uses **`AGENTS.md` and `.agents/` as the Single Source of Truth**—wit
 
 ## 🛠️ Quickstart
 
+**Node.js 20+ required.** See the [15-skill workflow](./.agents/workflows/risalyze.md) and [Indonesian guide](./docs/PANDUAN_PENGGUNAAN.md). For an existing application start with a read-only review by `risalyze-project-analyzer`. Run the installer from a separate source directory with `--dry-run` first. Review KEEP conflicts. Use `--upgrade` for tracked files. Destructive force resets are disabled.
+
 ### Option 1: Scaffold into a Target Web App Project (Recommended)
-Run the onboarding script from Risalyze targeting your web app folder, specifying `--runtime <all|antigravity|claude|gemini>` (default: `all`) and optional `--stack <preset>` (default: `undecided` for needs-based recommendation during Discovery):
+Run the onboarding script from Risalyze targeting your web app folder, specifying `--runtime <all|antigravity|claude|gemini|codex>` (default: `all`) and optional `--stack <preset>` (default: `undecided` for needs-based recommendation during Discovery):
 
 **Windows (PowerShell):**
 ```powershell
@@ -121,13 +129,13 @@ Run the onboarding script from Risalyze targeting your web app folder, specifyin
 
 **macOS / Linux (Bash):**
 ```bash
-./.agents/skills/risalyze-onboarding/scripts/init-project.sh /path/to/my-webapp --runtime all
+bash ./.agents/skills/risalyze-onboarding/scripts/init-project.sh /path/to/my-webapp --runtime all
 ```
 
 ### Interactive `/risalyze` Workflow (Antigravity & Multi-Agent)
-Once initialized (`.agents/workflows/risalyze.md` is copied automatically), type **`/risalyze`** in **Antigravity** (or reference `.agents/workflows/risalyze.md` in **Claude Code** / **Gemini CLI**) to step interactively through Phases 0–5—pausing for your confirmation at the end of every phase. You can also copy the core rules from `AGENTS.md` into a **Gemini Gem** if you want to brainstorm Phase 1 Discovery in Gemini web before bringing `brief.md` into your repo.
+Once initialized (`.agents/workflows/risalyze.md` is copied automatically), type **`/risalyze`** in **Antigravity** (or reference `.agents/workflows/risalyze.md` in **Codex** / **Claude Code** / **Gemini CLI**) to step interactively through Phases 0–6—pausing for your confirmation at the end of every phase. You can also copy the core rules from `AGENTS.md` into a **Gemini Gem** if you want to brainstorm Phase 1 Discovery in Gemini web before bringing `brief.md` into your repo.
 
-### Option 2: Use Directly as a Repo Template or Global Antigravity Inherit
+### Option 2: Use a separate source template or global skills
 See [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) for all 3 installation modes (repo template, project injection via `--runtime`, and global `~/.gemini/config/skills.json` inheritance).
 
 ### Verify Specifications & Audit Compliance
@@ -142,7 +150,7 @@ node .agents/skills/risalyze-spec-auditor/scripts/audit-specs.mjs --project .
 - [`AGENTS.md`](./AGENTS.md) — Authoritative Agent Guidelines & Pipeline Rules (SSOT)
 - [`docs/PANDUAN_PENGGUNAAN.md`](./docs/PANDUAN_PENGGUNAAN.md) — Panduan Penggunaan Lengkap (Bahasa Indonesia)
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Living System Architecture of Risalyze
-- [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — Setup Guide for Antigravity, Claude Code & Gemini CLI
+- [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — Setup Guide for Codex, Antigravity, Claude Code & Gemini CLI
 - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Release & Milestone History
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — Contributor Workflow & Conventions
 

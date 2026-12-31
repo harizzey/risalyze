@@ -1,6 +1,6 @@
 # Design System & UI Specification — {{PROJECT_NAME}}
 
-> **Stack Profile:** {{STACK_PRESET}} | **Motion Reference:** `motion-breakdown.md` | **Target:** Google Lighthouse 4x100
+> **Stack Profile:** {{STACK_PRESET}} | **Motion Reference:** {{MOTION_SOURCE_OR_SKIP_REASON}} | **Target:** Google Lighthouse 4x100
 
 ## 1. Design Philosophy and Visual Language
 ## 2. Brand Identity and Theme Guidelines

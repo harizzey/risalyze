@@ -25,5 +25,5 @@ List must-have capabilities for the first production release and explicitly note
 
 ## 5. Visual & Motion References
 - Motion / UI inspiration URLs or local reference captures in `_ref_ui/` (excluded from Git).
-- Google Stitch target flows/screens.
+- UI source (existing components, direct design or optional Google Stitch) and target screens.
 - **Hard Constraint**: Google Lighthouse 100 (Performance, Accessibility, Best Practices, SEO).

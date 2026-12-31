@@ -1,4 +1,4 @@
-# Motion Site Deconstruction Guide (Stage 5A)
+# Motion Site Deconstruction Guide (Phase 4A)
 
 Output artifact: `docs/specs/motion-breakdown.md` (using `templates/motion-breakdown.template.md`).
 

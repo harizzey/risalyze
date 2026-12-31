@@ -18,4 +18,4 @@
 | Hero Entry | Stagger reveal | `translate3d(0, 16px, 0)` + `opacity` | `420ms cubic-bezier(0.22, 1, 0.36, 1)` | Fixed min-height | Instant opacity `1` |
 
 ## 5. Google Stitch Translation Notes
-- Constraints and motion rules to pass directly into Stage 5B Google Stitch prompts.
+- Constraints and motion rules to pass directly into phase 4A when creating Google Stitch prompts.
